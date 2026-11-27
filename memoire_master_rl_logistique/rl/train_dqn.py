@@ -36,6 +36,7 @@ from memoire_master_rl_logistique.rl.model_metadata import (
 from memoire_master_rl_logistique.rl.model_paths import RESULTS_DIR, ensure_new_model, model_dir
 from memoire_master_rl_logistique.rl.train_ppo import _variant_fields
 from memoire_master_rl_logistique.rl.time_discount import (
+    REFERENCE_DECISION_INTERVAL_MIN,
     TimeDiscountReplayBuffer,
     per_minute_gamma,
 )
@@ -86,7 +87,10 @@ def train_dqn(
                              exploration_fraction=exploration_fraction,
                              time_discount=time_discount)
     per_minute = params.pop("time_discount")
-    gamma_min = per_minute_gamma(params["gamma"]) if per_minute else None
+    # Intervalle de référence : 1,89 min, sauf variante T4.
+    interval = ((agent_variant.reference_interval_min if agent_variant is not None else None)
+                or REFERENCE_DECISION_INTERVAL_MIN)
+    gamma_min = per_minute_gamma(params["gamma"], interval) if per_minute else None
     out_path = Path(output_dir)
     ensure_new_model(out_path / "dqn_mine_agent", overwrite)
     folder = prepare_checkpoint(out_path, resume, overwrite)

@@ -43,6 +43,7 @@ from memoire_master_rl_logistique.experiments.policies import (
 from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
 from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS, Scenario
 from memoire_master_rl_logistique.rl.agent_variants import (
+    GROUPS,
     AgentVariant,
     load_variants,
     retraining_config,
@@ -92,9 +93,11 @@ class VariantJob:
 
 
 def variant_jobs(variants: Sequence[str] | None = None,
-                 train_seeds: Sequence[int] = TRAIN_SEEDS) -> list[VariantJob]:
+                 train_seeds: Sequence[int] = TRAIN_SEEDS,
+                 group: str = "diagnostic") -> list[VariantJob]:
+    """Entraînements d'un groupe de variantes (``variants`` : un sous-ensemble choisi)."""
     found = load_variants()
-    names = list(found) if variants is None else list(variants)
+    names = list(load_variants(group=group)) if variants is None else list(variants)
     unknown = set(names) - set(found)
     if unknown:
         raise ValueError(f"Variantes inconnues : {sorted(unknown)} (connues : {list(found)})")
@@ -135,9 +138,10 @@ def _run_job(job: VariantJob, root: str) -> tuple[VariantJob, float]:
     return job, (time.perf_counter() - start) / 60.0
 
 
-def train(root: str | Path, workers: int = 4,
-          variants: Sequence[str] | None = None) -> list[VariantJob]:
-    return campaign.train(root, workers, jobs=variant_jobs(variants), runner=_run_job)
+def train(root: str | Path, workers: int = 4, variants: Sequence[str] | None = None,
+          group: str = "diagnostic") -> list[VariantJob]:
+    return campaign.train(root, workers, jobs=variant_jobs(variants, group=group),
+                          runner=_run_job)
 
 
 # --- Évaluation -------------------------------------------------------------------------
@@ -203,13 +207,17 @@ def _evaluate(task: Task) -> dict:
 
 
 def evaluation_tasks(root: Path, campaign_dir: Path,
-                     seeds: Sequence[int] = EXTENSION_EVAL_SEEDS) -> list[Task]:
+                     seeds: Sequence[int] = EXTENSION_EVAL_SEEDS,
+                     group: str = "diagnostic") -> list[Task]:
+    """Heuristiques, agents de la campagne des algorithmes du groupe, puis ses variantes."""
     name = regime().name
+    jobs = variant_jobs(group=group)
+    algorithms = {load_variants()[j.variant].algorithm for j in jobs}
     policies = [(h, "heuristique", None, None) for h in HEURISTICS]
     policies += [(a, "campagne", s, str(model_dir(campaign_dir, a, name, s)))
-                 for a in CAMPAIGN_AGENTS for s in TRAIN_SEEDS]
+                 for a in CAMPAIGN_AGENTS if a in algorithms for s in TRAIN_SEEDS]
     policies += [(job.variant, "variante", job.train_seed, str(job.directory(root)))
-                 for job in variant_jobs()]
+                 for job in jobs]
     missing = [d for p, src, _, d in policies if d is not None
                and not model_file(d, p if src == "campagne" else load_variants()[p].algorithm).exists()]
     if missing:
@@ -218,12 +226,12 @@ def evaluation_tasks(root: Path, campaign_dir: Path,
 
 
 def evaluate(root: str | Path, campaign_dir: str | Path, workers: int = 4,
-             seeds: Sequence[int] = EXTENSION_EVAL_SEEDS) -> Path:
+             seeds: Sequence[int] = EXTENSION_EVAL_SEEDS, group: str = "diagnostic") -> Path:
     """Évalue une seule fois sur les graines 72 à 101 ; refuse d'écraser un résultat."""
     root, out = Path(root), Path(root) / RESULTS_FILE
     if out.exists():
         raise FileExistsError(f"{out} existe déjà : l'évaluation ne se fait qu'une fois")
-    tasks = evaluation_tasks(root, Path(campaign_dir), seeds)
+    tasks = evaluation_tasks(root, Path(campaign_dir), seeds, group)
     for task in {(t.policy, t.model_dir): t for t in tasks}.values():  # contrôle avant calcul
         _policy(task, regime())
     print(f"{len(tasks)} épisodes ({workers} processus)", flush=True)
@@ -296,15 +304,17 @@ def main(argv: Sequence[str] | None = None) -> None:
         p.add_argument("--campaign", type=Path, required=name == "evaluate",
                        help="dossier de la campagne (modèles de référence)")
         p.add_argument("--workers", type=int, default=4)
+        p.add_argument("--group", choices=tuple(GROUPS), default="diagnostic",
+                       help="groupe de variantes (discount : T4)")
         if name == "train":
             p.add_argument("--variants", nargs="*", default=None)
     p_an = sub.add_parser("analyze")
     p_an.add_argument("root", type=Path)
     args = parser.parse_args(argv)
     if args.command == "train":
-        train(args.root, args.workers, args.variants)
+        train(args.root, args.workers, args.variants, args.group)
     elif args.command == "evaluate":
-        evaluate(args.root, args.campaign, args.workers)
+        evaluate(args.root, args.campaign, args.workers, group=args.group)
     else:
         analyze(args.root)
 

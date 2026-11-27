@@ -41,7 +41,7 @@ def _fixed_episode(seed, **env_kwargs):
 # --- Configuration des variantes ---------------------------------------------------------
 
 def test_six_variantes_chacune_ne_change_qu_un_element():
-    variants = av.load_variants()
+    variants = av.load_variants(group="diagnostic")
     assert list(variants) == ["PPO-no-route-wait", "PPO-fuel", "PPO-w3-0", "PPO-w3-0.1",
                               "DQN-no-wait", "Double-DQN"]
     nominal = tuple(NOMINAL.reward_weights)
@@ -201,7 +201,8 @@ def test_evaluation_et_analyse(tmp_path, monkeypatch):
     for job in rt.variant_jobs(train_seeds=[1]):
         _tiny(job.variant, 1, root)
     monkeypatch.setattr(rt, "TRAIN_SEEDS", [1])
-    monkeypatch.setattr(rt, "variant_jobs", lambda: [rt.VariantJob(n, 1) for n in av.load_variants()])
+    monkeypatch.setattr(rt, "variant_jobs", lambda **kw: [
+        rt.VariantJob(n, 1) for n in av.load_variants(group="diagnostic")])
     with pytest.raises(FileNotFoundError):
         rt.evaluate(root, camp, workers=1, seeds=[72, 73])
     train_ppo(total_timesteps=1_024, episode_minutes=60.0, progress_bar=False,

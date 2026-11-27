@@ -32,6 +32,7 @@ from memoire_master_rl_logistique.rl.model_metadata import (
 )
 from memoire_master_rl_logistique.rl.model_paths import RESULTS_DIR, ensure_new_model, model_dir
 from memoire_master_rl_logistique.rl.time_discount import (
+    REFERENCE_DECISION_INTERVAL_MIN,
     TimeDiscountCallback,
     TimeDiscountRolloutBuffer,
     per_minute_gamma,
@@ -111,7 +112,10 @@ def train_ppo(
     per_minute = params.pop("time_discount")
     if per_minute and n_envs != 1:
         raise ValueError("L'actualisation par minute de PPO suppose n_envs = 1.")
-    gamma_min = per_minute_gamma(params["gamma"]) if per_minute else None
+    # Intervalle de référence : 1,89 min, sauf variante T4.
+    interval = ((agent_variant.reference_interval_min if agent_variant is not None else None)
+                or REFERENCE_DECISION_INTERVAL_MIN)
+    gamma_min = per_minute_gamma(params["gamma"], interval) if per_minute else None
     if resume and n_envs != 1:
         raise ValueError("La reprise d'un entraînement n'est possible qu'avec n_envs = 1.")
     env_config = EnvConfig(truck_count, shovel_count, dump_count, episode_minutes,

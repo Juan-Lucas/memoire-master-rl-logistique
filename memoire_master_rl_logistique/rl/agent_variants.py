@@ -12,9 +12,12 @@ aux modèles nominaux de la campagne :
   transition comme dans la campagne ;
 - ``fuel_in_reward`` (M5) : le terme pondéré par w3 porte le carburant du cycle au lieu de
   sa distance (``MineEnv.fuel_cost_scale_l``) ;
-- ``reward_weights`` (M5) : autres poids, pour la sensibilité à w3.
+- ``reward_weights`` (M5) : autres poids, pour la sensibilité à w3 ;
+- ``reference_interval_min`` (T4) : intervalle de référence Δ̄ de l'actualisation par minute,
+  γ_min = γ^(1/Δ̄), au lieu de 1,89 min : sensibilité de l'horizon à ce référentiel.
 
-Les variantes sont décrites dans ``configs/experiment_config.yaml`` (``retraining``).
+Les variantes sont décrites dans ``configs/experiment_config.yaml`` (``retraining``), en
+deux groupes : ``variants`` (diagnostic, M5, M6, T17) et ``discount_variants`` (T4).
 """
 
 from __future__ import annotations
@@ -44,12 +47,15 @@ class AgentVariant:
     no_wait_action: bool = False
     double_q: bool = False
     fuel_in_reward: bool = False
+    reference_interval_min: float | None = None  # None : 1,89 min, comme la campagne
 
     def __post_init__(self) -> None:
         if self.algorithm not in ("PPO", "DQN"):
             raise ValueError(f"Variante {self.name!r} : algorithme {self.algorithm!r} (PPO ou DQN)")
         if self.double_q and self.algorithm != "DQN":
             raise ValueError(f"Variante {self.name!r} : double_q suppose DQN")
+        if self.reference_interval_min is not None and self.reference_interval_min <= 0:
+            raise ValueError(f"Variante {self.name!r} : intervalle de référence > 0 attendu")
         object.__setattr__(self, "reward_weights", tuple(float(w) for w in self.reward_weights))
 
     @property
@@ -60,19 +66,36 @@ class AgentVariant:
         return {"name": self.name, "algorithm": self.algorithm,
                 "reward_weights": list(self.reward_weights),
                 "drop_route_wait": self.drop_route_wait, "no_wait_action": self.no_wait_action,
-                "double_q": self.double_q, "fuel_in_reward": self.fuel_in_reward}
+                "double_q": self.double_q, "fuel_in_reward": self.fuel_in_reward,
+                # Clé absente sans T4 : les métadonnées des premiers réentraînements restent valides.
+                **({"reference_interval_min": self.reference_interval_min}
+                   if self.reference_interval_min is not None else {})}
 
 
 def retraining_config() -> dict[str, Any]:
     return experiment_config()["retraining"]
 
 
-def load_variants(config: dict[str, Any] | None = None) -> dict[str, AgentVariant]:
-    """Variantes de ``retraining.variants`` ; poids nominaux sauf s'ils sont donnés."""
+# Groupe de variantes → clé de ``retraining`` dans la configuration.
+GROUPS = {"diagnostic": "variants", "discount": "discount_variants"}
+
+
+def load_variants(config: dict[str, Any] | None = None,
+                  group: str | None = None) -> dict[str, AgentVariant]:
+    """Variantes d'un groupe (``GROUPS``), ou de tous ; poids nominaux sauf s'ils sont donnés."""
     config = config or experiment_config()
     nominal = config["scenario_defaults"]["reward_weights"]
+    if group is not None and group not in GROUPS:
+        raise ValueError(f"Groupe inconnu : {group!r} (attendu : {tuple(GROUPS)})")
+    described = {}
+    for key, section in GROUPS.items():
+        if group in (None, key):
+            for name in config["retraining"].get(section, {}):
+                if name in described:
+                    raise ValueError(f"Variante {name!r} décrite dans deux groupes")
+            described |= config["retraining"].get(section, {})
     variants = {}
-    for name, values in config["retraining"]["variants"].items():
+    for name, values in described.items():
         values = {"reward_weights": nominal, **values}
         try:
             variants[name] = AgentVariant(name=name, **values)

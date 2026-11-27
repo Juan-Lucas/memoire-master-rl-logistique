@@ -108,3 +108,8 @@ retraining:
     PPO-w3-0.1: {algorithm: PPO, reward_weights: [1.0, 0.1, 0.1, 0.3]} # M5 : pénalité de distance doublée
     DQN-no-wait: {algorithm: DQN, no_wait_action: true}          # M6 : sans l'action ATTENDRE
     Double-DQN: {algorithm: DQN, double_q: true}                 # M6 : Double DQN
+  # T4 : intervalle de référence Δ̄ de l'actualisation par minute (1,89 min dans la campagne) ;
+  # avec γ = 0,995, horizon Δ̄ / (1 − γ) de 300 et 500 min au lieu de 378 min.
+  discount_variants:
+    PPO-dbar-1.5: {algorithm: PPO, reference_interval_min: 1.5}
+    PPO-dbar-2.5: {algorithm: PPO, reference_interval_min: 2.5}
