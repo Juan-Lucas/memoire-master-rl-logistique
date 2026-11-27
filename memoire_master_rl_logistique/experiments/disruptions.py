@@ -6,7 +6,12 @@ Régimes évalués sur les graines 72 à 101 (``seeds.EXTENSION_EVAL_SEEDS``) :
 - ``shovel_outage`` : 12 camions, la pelle 1 (la plus proche, la plus chargée) en panne de
   120 à 240 min : perturbation **pendant** le poste ;
 - ``saturation_29`` et ``saturation_34`` : 29 et 34 camions, facteur d'appariement 0,85
-  et 1,0 (proche de la saturation des pelles).
+  et 1,0 (proche de la saturation des pelles) ;
+- ``dump_outage`` : 12 camions, la verse 1 (la plus proche) en panne de 120 à 240 min ;
+- ``road_closure`` : 12 camions, la piste directe entre la pelle 1 et la verse 1 fermée de
+  120 à 240 min dans les deux sens ; les trajets passent par le carrefour (4,3 km au lieu
+  de 3,44 km). Ces deux régimes ont été ajoutés après les quatre premiers et s'évaluent
+  à part (``--regimes``), avec la référence rejouée pour les comparaisons appariées.
 
 Politiques : les six heuristiques, les cinq modèles PPO entraînés en conditions nominales
 et les cinq entraînés en forte charge (18 camions), tous **sans réentraînement**. Chaque
@@ -14,7 +19,7 @@ et les cinq entraînés en forte charge (18 camions), tous **sans réentraîneme
 panne et le temps de récupération.
 
     python -m memoire_master_rl_logistique.experiments.disruptions run DOSSIER \\
-        --models data/results_v2/campagne --workers 4
+        --models data/results_v2/campagne --workers 4 [--regimes reference dump_outage road_closure]
     python -m memoire_master_rl_logistique.experiments.disruptions analyze DOSSIER
 """
 
@@ -46,7 +51,13 @@ RESULTS_FILE = "disruptions_results.csv"
 SUMMARY_FILE = "disruptions_summary.csv"
 RECOVERY_FILE = "disruptions_recovery.csv"
 REFERENCE, OUTAGE = "reference", "shovel_outage"
+DUMP_OUTAGE, ROAD_CLOSURE = "dump_outage", "road_closure"
 OUTAGE_WINDOW = (0, 120.0, 240.0)  # pelle 1, de 2 h à 4 h de poste
+DUMP_OUTAGE_WINDOW = (0, 120.0, 240.0)  # verse 1, même période
+CLOSED_ROADS = (("shovel_1", "dump_1", 120.0, 240.0), ("dump_1", "shovel_1", 120.0, 240.0))
+# Fin de chaque perturbation pendant le poste : départ du temps de récupération.
+PERTURBATION_END = {OUTAGE: OUTAGE_WINDOW[2], DUMP_OUTAGE: DUMP_OUTAGE_WINDOW[2],
+                    ROAD_CLOSURE: CLOSED_ROADS[0][3]}
 BIN_MIN = 30.0
 PREFIX = "disruption_"
 REGIMES: dict[str, dict] = {
@@ -54,6 +65,8 @@ REGIMES: dict[str, dict] = {
     OUTAGE: {"variant": SimulationVariant(shovel_outages=(OUTAGE_WINDOW,))},
     "saturation_29": {"truck_count": 29},
     "saturation_34": {"truck_count": 34},
+    DUMP_OUTAGE: {"variant": SimulationVariant(dump_outages=(DUMP_OUTAGE_WINDOW,))},
+    ROAD_CLOSURE: {"variant": SimulationVariant(road_closures=CLOSED_ROADS)},
 }
 # Modèles PPO : entraînés en nominal, ou en forte charge (le plus proche de la saturation).
 PPO_TRAINING = {"nominal": "PPO (nominal)", "high_load": "PPO (high load)"}
@@ -107,7 +120,8 @@ def run(out_dir: Path, models_dir: Path | None, workers: int = 1,
     specs = evaluated_specs(models_dir)
     tasks = [(regime_scenario(r, seeds), s, seed) for r in regimes for s in specs for seed in seeds]
     print(f"{len(tasks)} épisodes : {len(regimes)} régimes × {len(specs)} politiques × {len(seeds)} graines")
-    pd.DataFrame(_run_tasks(tasks, workers, worker=_evaluate)).to_csv(out, index=False)
+    pd.DataFrame(_run_tasks(tasks, workers, worker=_evaluate, progress=True)).to_csv(
+        out, index=False)
     print(f"Écrit : {out}")
     return out
 
@@ -119,7 +133,8 @@ def per_replication(results: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarise(results: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Résumé par (régime, politique), et courbes de récupération de la panne de pelle.
+    """Résumé par (régime, politique), et courbes de récupération de chaque perturbation
+    pendant le poste (panne de pelle, panne de verse, fermeture de piste).
 
     Résumé : productivité moyenne, rang, écart à MTWT (%, IC 95 % apparié), et pour la panne
     la perte de tonnage sur le poste par rapport à la référence (même politique, même graine).
@@ -152,17 +167,20 @@ def summarise(results: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     summary = pd.DataFrame(rows)
 
     curves = []
-    end_bin = int(OUTAGE_WINDOW[2] // BIN_MIN)
-    for policy in data["policy"].unique():
-        out = data[(data["regime"] == OUTAGE) & (data["policy"] == policy)][bins].mean()
-        ref = data[(data["regime"] == REFERENCE) & (data["policy"] == policy)][bins].mean()
-        if out.empty or ref.empty:
-            continue
-        recovered = [i for i in range(end_bin, len(bins)) if out.iloc[i] >= 0.95 * ref.iloc[i]]
-        recovery = (recovered[0] - end_bin) * BIN_MIN if recovered else np.nan
-        lost = float((ref - out).sum())
-        curves.append({"policy": policy, "recovery_min": recovery, "tonnage_lost_t": lost,
-                       **{f"outage_{b}": out[b] for b in bins}, **{f"reference_{b}": ref[b] for b in bins}})
+    for regime, end in PERTURBATION_END.items():
+        end_bin = int(end // BIN_MIN)
+        for policy in data["policy"].unique():
+            sel = (data["regime"] == regime) & (data["policy"] == policy)
+            ref_sel = (data["regime"] == REFERENCE) & (data["policy"] == policy)
+            if not sel.any() or not ref_sel.any():
+                continue
+            out, ref = data[sel][bins].mean(), data[ref_sel][bins].mean()
+            recovered = [i for i in range(end_bin, len(bins)) if out.iloc[i] >= 0.95 * ref.iloc[i]]
+            recovery = (recovered[0] - end_bin) * BIN_MIN if recovered else np.nan
+            lost = float((ref - out).sum())
+            curves.append({"regime": regime, "policy": policy, "recovery_min": recovery,
+                           "tonnage_lost_t": lost, **{f"outage_{b}": out[b] for b in bins},
+                           **{f"reference_{b}": ref[b] for b in bins}})
     return summary, pd.DataFrame(curves)
 
 
@@ -172,7 +190,8 @@ def analyze(out_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     recovery.to_csv(out_dir / RECOVERY_FILE, index=False)
     with pd.option_context("display.width", 220, "display.max_columns", None):
         print(summary.round(3).to_string(index=False))
-        print(recovery[["policy", "recovery_min", "tonnage_lost_t"]].round(1).to_string(index=False))
+        print(recovery[["regime", "policy", "recovery_min", "tonnage_lost_t"]].round(1)
+              .to_string(index=False))
     return summary, recovery
 
 
@@ -184,11 +203,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     p_run.add_argument("--models", type=Path, default=None)
     p_run.add_argument("--workers", type=int, default=1)
     p_run.add_argument("--overwrite", action="store_true")
+    p_run.add_argument("--regimes", nargs="+", choices=tuple(REGIMES), default=tuple(REGIMES))
     p_an = sub.add_parser("analyze")
     p_an.add_argument("out_dir", type=Path)
     args = parser.parse_args(argv)
     if args.command == "run":
-        run(args.out_dir, args.models, args.workers, overwrite=args.overwrite)
+        run(args.out_dir, args.models, args.workers, regimes=args.regimes,
+            overwrite=args.overwrite)
     analyze(args.out_dir)
 
 

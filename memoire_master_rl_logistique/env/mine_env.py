@@ -96,6 +96,7 @@ class _CycleInProgress:
     shovel_wait_min: float = 0.0
     load_min: float = 0.0
     travel_to_dump_min: float = 0.0
+    empty_km: float = 0.0  # lieu → pelle ; le trajet chargé est recalculé au départ (M3)
 
 
 def _stream(seed_sequence: SeedSequence) -> Random:
@@ -358,6 +359,7 @@ class MineEnv(gym.Env):
         truck = self.trucks[idx]
         shovel, dump = self._decode_action(action)
         location = self.truck_locations[idx]
+        self._sync_roads(time_min)
 
         travel_min = 0.0
         fuel_start_l = truck.total_fuel_l
@@ -377,6 +379,8 @@ class MineEnv(gym.Env):
             shovel_waits_at_decision=self._shovel_waits(time_min),
             travel_to_shovel_min=travel_min,
             fuel_start_l=fuel_start_l,
+            empty_km=(self._route_distance(location, shovel.node_id)
+                      if self.variant.road_closures else 0.0),
         )
         self.truck_shovels[idx] = self._cycles[idx].shovel_idx
         self.truck_load_end_min[idx] = float("inf")  # en route : pas encore chargé
@@ -452,6 +456,9 @@ class MineEnv(gym.Env):
         shovel.available_at_min = time_min
         self.truck_load_end_min[idx] = time_min
 
+        if self.variant.road_closures:  # piste fermée ou rouverte depuis la décision (M3)
+            self._sync_roads(time_min)
+            cycle.route_km = cycle.empty_km + self._route_distance(shovel.node_id, dump.node_id)
         cycle.travel_to_dump_min, fuel_l = self._travel_route(shovel.node_id, dump.node_id,
                                                               True)
         truck.total_active_min += self._in_shift(time_min, cycle.travel_to_dump_min)
@@ -468,6 +475,9 @@ class MineEnv(gym.Env):
         self.truck_locations[idx] = dump.node_id
 
         dump_wait_min = max(0.0, dump.available_at_min - time_min)
+        if self.variant.dump_outages:  # aucun déversement ne commence pendant la panne (M3)
+            dump_wait_min = self.variant.dump_ready_at(
+                cycle.dump_idx, max(time_min, dump.available_at_min)) - time_min
         if dump_wait_min > 0:
             truck.queue_wait_min += self._in_shift(time_min, dump_wait_min)
             truck.total_fuel_l += estimate_idle_fuel_l(dump_wait_min, self.fuel)
@@ -628,6 +638,8 @@ class MineEnv(gym.Env):
                 start = max(free[k], arrival)
                 if status == STATUS_TO_SHOVEL:  # panne de pelle connue à cette heure (M3)
                     start = self.variant.shovel_ready_at(k, start, now=self.current_time_min)
+                else:  # panne de verse connue à cette heure (M3)
+                    start = self.variant.dump_ready_at(k, start, now=self.current_time_min)
                 free[k] = start + getattr(resources[k], mean)
         # Pelle en panne et sans camion en route : libre à la fin de la panne. Calcul fait
         # seulement s'il y a des pannes, pour laisser le simulateur nominal inchangé.
@@ -635,6 +647,10 @@ class MineEnv(gym.Env):
             now = self.current_time_min
             shovels = [self.variant.shovel_ready_at(j, max(t, now), now=now)
                        for j, t in enumerate(shovels)]
+        if self.variant.dump_outages:  # verse en panne et sans camion en route : idem
+            now = self.current_time_min
+            dumps = [self.variant.dump_ready_at(k, max(t, now), now=now)
+                     for k, t in enumerate(dumps)]
         return shovels, dumps
 
     def route_waits(
@@ -707,6 +723,11 @@ class MineEnv(gym.Env):
             dump = self.dumps[d_idx]
         return shovel, dump
 
+    def _sync_roads(self, time_min: float) -> None:
+        """Pistes fermées à ``time_min`` (M3) ; sans fermeture, le graphe n'est pas touché."""
+        if self.variant.road_closures:
+            self.graph.set_closed(self.variant.closed_edges(time_min))
+
     def _find_route(self, src: str, dst: str) -> list[str]:
         """Plus court chemin (Dijkstra sur la distance)."""
         assert self.graph is not None
@@ -772,6 +793,7 @@ class MineEnv(gym.Env):
         libération des ressources, partagée par les deux. La durée mémorisée dans
         ``last_obs_time_ms`` couvre la prévision et la construction de l'observation."""
         t0 = time.perf_counter()
+        self._sync_roads(self.current_time_min)
         free_at = self.forecast_free_at()
         obs = self._get_obs(free_at)
         self.last_obs_time_ms = (time.perf_counter() - t0) * 1_000

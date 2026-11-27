@@ -38,6 +38,7 @@ class RoadGraph:
     def __init__(self, speed_scale: float = 1.0) -> None:
         self._g: nx.DiGraph = nx.DiGraph()
         self._edge_cache: dict[tuple[str, str], RoadEdge] = {}
+        self._closed: frozenset[tuple[str, str]] = frozenset()  # pistes fermées (M3)
         # Facteur des vitesses de base (analyse de sensibilité) ; 1 dans toute la campagne.
         self.speed_scale = speed_scale
 
@@ -91,6 +92,22 @@ class RoadGraph:
             road_state=road_state,
         )
         self._edge_cache[(src, dst)] = edge
+
+    def set_closed(self, closed: frozenset[tuple[str, str]]) -> None:
+        """Ferme exactement les arêtes ``closed`` (M3) : retirées du graphe des plus courts
+        chemins, gardées dans le cache (leur état de piste est conservé), rouvertes dès
+        qu'elles ne sont plus dans ``closed``."""
+        current = self._closed
+        if closed == current:
+            return
+        for src, dst in current - closed:
+            edge = self._edge_cache[(src, dst)]
+            self._g.add_edge(src, dst, distance_km=edge.distance_km, slope_pct=edge.slope_pct,
+                             road_state=edge.road_state)
+        for src, dst in closed - current:
+            self.get_edge(src, dst)  # arête inconnue : ValueError
+            self._g.remove_edge(src, dst)
+        self._closed = closed
 
     def get_edge(self, src: str, dst: str) -> RoadEdge:
         """Récupère l'arête ou lève ValueError."""

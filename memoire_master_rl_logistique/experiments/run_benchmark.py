@@ -267,7 +267,7 @@ def _evaluate(task: tuple[Scenario, PolicySpec, int]) -> dict:
 
 def _run_tasks(tasks: list[tuple[Scenario, PolicySpec, int]], n_workers: int,
                worker: Callable[[tuple[Scenario, PolicySpec, int]], dict] | None = None,
-               ) -> list[dict]:
+               progress: bool = False) -> list[dict]:
     """Évalue les épisodes, en séquence ou en parallèle ; l'ordre des lignes est conservé.
 
     Chaque épisode ne dépend que de sa politique et de sa graine (flux aléatoires propres,
@@ -278,11 +278,23 @@ def _run_tasks(tasks: list[tuple[Scenario, PolicySpec, int]], n_workers: int,
     if n_workers < 1:
         raise ValueError(f"n_workers doit être ≥ 1 : {n_workers}")
     if n_workers == 1:
-        return [worker(task) for task in tasks]
+        return _with_progress(map(worker, tasks), len(tasks), progress)
     # Paquets de plusieurs épisodes d'une même politique : moins de chargements de modèle.
     chunksize = max(1, len(tasks) // (4 * n_workers))
     with ProcessPoolExecutor(max_workers=n_workers) as pool:
-        return list(pool.map(worker, tasks, chunksize=chunksize))
+        return _with_progress(pool.map(worker, tasks, chunksize=chunksize), len(tasks), progress)
+
+
+def _with_progress(rows, total: int, progress: bool) -> list[dict]:
+    """Collecte les lignes ; avec ``progress``, affiche l'avancement tous les 10 %."""
+    if not progress:
+        return list(rows)
+    out, step, start = [], max(1, total // 10), time.perf_counter()
+    for i, row in enumerate(rows, 1):
+        out.append(row)
+        if i % step == 0 or i == total:
+            print(f"  {i}/{total} épisodes ({time.perf_counter() - start:.0f} s)", flush=True)
+    return out
 
 
 def _train(algorithm: str, scenario: Scenario, train_seed: int, output_dir: Path) -> None:
