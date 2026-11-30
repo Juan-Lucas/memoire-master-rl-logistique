@@ -59,11 +59,13 @@ from memoire_master_rl_logistique.simulation.graph_model import (
     build_mine_graph,
 )
 from memoire_master_rl_logistique.simulation.reward import (
+    DISTANCE_SCALE_KM,
     RewardTerms,
     RewardWeights,
     compute_reward,
     reward_terms,
 )
+from memoire_master_rl_logistique.simulation.variants import NOMINAL_VARIANT, SimulationVariant
 
 from .observation_builder import build_observation, observation_size
 
@@ -90,9 +92,11 @@ class _CycleInProgress:
     route_km: float
     shovel_waits_at_decision: list[float]
     travel_to_shovel_min: float
+    fuel_start_l: float = 0.0  # carburant cumulé du camion au moment de la décision
     shovel_wait_min: float = 0.0
     load_min: float = 0.0
     travel_to_dump_min: float = 0.0
+    empty_km: float = 0.0  # lieu → pelle ; le trajet chargé est recalculé au départ (M3)
 
 
 def _stream(seed_sequence: SeedSequence) -> Random:
@@ -129,6 +133,8 @@ class MineEnv(gym.Env):
         log_cycles: bool = False,
         fuel: FuelParams = DEFAULT_FUEL,
         seed_step: int = 1,
+        variant: SimulationVariant = NOMINAL_VARIANT,
+        fuel_cost_scale_l: float | None = None,
     ) -> None:
         super().__init__()
         if seed_step < 1:
@@ -156,6 +162,14 @@ class MineEnv(gym.Env):
         self.log_cycles = log_cycles
         # Modèle de carburant (T14) : calibré par défaut, modifiable pour une étude de sensibilité.
         self.fuel = fuel
+        # Variante physique de la mine (analyse de sensibilité, M2) ; nominale par défaut.
+        self.variant = variant
+        # Carburant dans la récompense (M5, réentraînement après la campagne) : si donné, le
+        # terme pondéré par w3 devient - carburant du cycle (L) / fuel_cost_scale_l au lieu
+        # de - distance (km) / 5. None (défaut) : récompense de la campagne, inchangée.
+        if fuel_cost_scale_l is not None and fuel_cost_scale_l <= 0:
+            raise ValueError(f"fuel_cost_scale_l doit être > 0 : {fuel_cost_scale_l}")
+        self.fuel_cost_scale_l = fuel_cost_scale_l
         self.cycle_log: list[CycleRecord] = []
         # Décisions de l'épisode (T19), exposées dans ``info`` : toutes, et ATTENDRE seules.
         self.decision_count: int = 0
@@ -164,6 +178,11 @@ class MineEnv(gym.Env):
         # Contributions pondérées des termes de la récompense (T25), remises à zéro au reset.
         self.last_reward_terms: dict[str, float] = dict.fromkeys(REWARD_TERM_NAMES, 0.0)
         self.episode_reward_terms: dict[str, float] = dict.fromkeys(REWARD_TERM_NAMES, 0.0)
+        # Cumuls des cycles terminés sur l'épisode : carburant (décision → fin du
+        # déversement, sans réparation) et distance ; servent à étalonner fuel_cost_scale_l.
+        self.episode_cycle_fuel_l: float = 0.0
+        self.episode_cycle_km: float = 0.0
+        self.episode_cycle_count: int = 0
 
         self.num_actions = self.shovel_count * self.dump_count + 1
         self.action_space = spaces.Discrete(self.num_actions)
@@ -227,14 +246,16 @@ class MineEnv(gym.Env):
         self.graph = build_mine_graph(
             shovel_count=self.shovel_count,
             dump_count=self.dump_count,
+            speed_scale=self.variant.speed_scale,
+            flat_returns=self.variant.flat_returns,
         )
 
         self.shovels = [
             Shovel(
                 shovel_id=f"S{i + 1}",
                 node_id=f"shovel_{i + 1}",
-                load_time_mean_min=LOAD_TIME_MEAN_MIN,
-                load_time_std_min=LOAD_TIME_STD_MIN,
+                load_time_mean_min=LOAD_TIME_MEAN_MIN * self.variant.load_time_scale,
+                load_time_std_min=LOAD_TIME_STD_MIN * self.variant.load_time_scale,
             )
             for i in range(self.shovel_count)
         ]
@@ -243,8 +264,8 @@ class MineEnv(gym.Env):
             DumpSite(
                 dump_id=f"D{i + 1}",
                 node_id=f"dump_{i + 1}",
-                unload_time_mean_min=UNLOAD_TIME_MEAN_MIN,
-                unload_time_std_min=UNLOAD_TIME_STD_MIN,
+                unload_time_mean_min=UNLOAD_TIME_MEAN_MIN * self.variant.unload_time_scale,
+                unload_time_std_min=UNLOAD_TIME_STD_MIN * self.variant.unload_time_scale,
             )
             for i in range(self.dump_count)
         ]
@@ -270,6 +291,7 @@ class MineEnv(gym.Env):
         self.last_elapsed_min = 0.0
         self.last_reward_terms = dict.fromkeys(REWARD_TERM_NAMES, 0.0)
         self.episode_reward_terms = dict.fromkeys(REWARD_TERM_NAMES, 0.0)
+        self.episode_cycle_fuel_l, self.episode_cycle_km, self.episode_cycle_count = 0.0, 0.0, 0
 
         return self._observe()
 
@@ -337,8 +359,10 @@ class MineEnv(gym.Env):
         truck = self.trucks[idx]
         shovel, dump = self._decode_action(action)
         location = self.truck_locations[idx]
+        self._sync_roads(time_min)
 
         travel_min = 0.0
+        fuel_start_l = truck.total_fuel_l
         if location != shovel.node_id:
             travel_min, fuel_l = self._travel_route(location, shovel.node_id, False)
             truck.total_active_min += self._in_shift(time_min, travel_min)
@@ -354,6 +378,9 @@ class MineEnv(gym.Env):
                       + self._route_distance(shovel.node_id, dump.node_id)),
             shovel_waits_at_decision=self._shovel_waits(time_min),
             travel_to_shovel_min=travel_min,
+            fuel_start_l=fuel_start_l,
+            empty_km=(self._route_distance(location, shovel.node_id)
+                      if self.variant.road_closures else 0.0),
         )
         self.truck_shovels[idx] = self._cycles[idx].shovel_idx
         self.truck_load_end_min[idx] = float("inf")  # en route : pas encore chargé
@@ -410,7 +437,10 @@ class MineEnv(gym.Env):
         time_min = truck.available_at_min
         self.truck_locations[idx] = shovel.node_id
 
-        cycle.shovel_wait_min = max(0.0, shovel.available_at_min - time_min)
+        # Panne de pelle pendant le poste (M3) : aucun chargement ne commence pendant la panne.
+        start_min = self.variant.shovel_ready_at(cycle.shovel_idx,
+                                                 max(time_min, shovel.available_at_min))
+        cycle.shovel_wait_min = start_min - time_min
         if cycle.shovel_wait_min > 0:
             truck.queue_wait_min += self._in_shift(time_min, cycle.shovel_wait_min)
             truck.total_fuel_l += estimate_idle_fuel_l(cycle.shovel_wait_min, self.fuel)
@@ -426,6 +456,9 @@ class MineEnv(gym.Env):
         shovel.available_at_min = time_min
         self.truck_load_end_min[idx] = time_min
 
+        if self.variant.road_closures:  # piste fermée ou rouverte depuis la décision (M3)
+            self._sync_roads(time_min)
+            cycle.route_km = cycle.empty_km + self._route_distance(shovel.node_id, dump.node_id)
         cycle.travel_to_dump_min, fuel_l = self._travel_route(shovel.node_id, dump.node_id,
                                                               True)
         truck.total_active_min += self._in_shift(time_min, cycle.travel_to_dump_min)
@@ -442,6 +475,9 @@ class MineEnv(gym.Env):
         self.truck_locations[idx] = dump.node_id
 
         dump_wait_min = max(0.0, dump.available_at_min - time_min)
+        if self.variant.dump_outages:  # aucun déversement ne commence pendant la panne (M3)
+            dump_wait_min = self.variant.dump_ready_at(
+                cycle.dump_idx, max(time_min, dump.available_at_min)) - time_min
         if dump_wait_min > 0:
             truck.queue_wait_min += self._in_shift(time_min, dump_wait_min)
             truck.total_fuel_l += estimate_idle_fuel_l(dump_wait_min, self.fuel)
@@ -454,6 +490,11 @@ class MineEnv(gym.Env):
         truck.total_fuel_l += estimate_idle_fuel_l(unload_min, self.fuel)
         time_min += unload_min
         dump.available_at_min = time_min
+        # Carburant du cycle, de la décision à la fin du déversement (réparation exclue).
+        cycle_fuel_l = truck.total_fuel_l - cycle.fuel_start_l
+        self.episode_cycle_fuel_l += cycle_fuel_l
+        self.episode_cycle_km += cycle.route_km
+        self.episode_cycle_count += 1
 
         # Tonnage livré au déversement : compté s'il se termine avant la fin du poste.
         delivered_tonnage = 0.0
@@ -488,9 +529,13 @@ class MineEnv(gym.Env):
                 unload_min=unload_min, repair_min=repair_min, delivered_t=delivered_tonnage,
             ))
 
+        # Variante carburant (M5) : le terme de distance porte le carburant du cycle, exprimé
+        # en km équivalents pour garder - km / DISTANCE_SCALE_KM dans simulation.reward.
+        cost_km = (cycle.route_km if self.fuel_cost_scale_l is None
+                   else cycle_fuel_l / self.fuel_cost_scale_l * DISTANCE_SCALE_KM)
         return self._compute_reward(
             delivered_tonnage_t=delivered_tonnage,
-            route_distance_km=cycle.route_km,
+            route_distance_km=cost_km,
             resource_waits_min=cycle.shovel_waits_at_decision,
             operational_wait_min=cycle.shovel_wait_min + dump_wait_min,
         )
@@ -590,7 +635,22 @@ class MineEnv(gym.Env):
                              for i in range(self.truck_count) if self.truck_statuses[i] == status)
             for arrival, i in heading:
                 k = getattr(self._cycles[i], attr)
-                free[k] = max(free[k], arrival) + getattr(resources[k], mean)
+                start = max(free[k], arrival)
+                if status == STATUS_TO_SHOVEL:  # panne de pelle connue à cette heure (M3)
+                    start = self.variant.shovel_ready_at(k, start, now=self.current_time_min)
+                else:  # panne de verse connue à cette heure (M3)
+                    start = self.variant.dump_ready_at(k, start, now=self.current_time_min)
+                free[k] = start + getattr(resources[k], mean)
+        # Pelle en panne et sans camion en route : libre à la fin de la panne. Calcul fait
+        # seulement s'il y a des pannes, pour laisser le simulateur nominal inchangé.
+        if self.variant.shovel_outages:
+            now = self.current_time_min
+            shovels = [self.variant.shovel_ready_at(j, max(t, now), now=now)
+                       for j, t in enumerate(shovels)]
+        if self.variant.dump_outages:  # verse en panne et sans camion en route : idem
+            now = self.current_time_min
+            dumps = [self.variant.dump_ready_at(k, max(t, now), now=now)
+                     for k, t in enumerate(dumps)]
         return shovels, dumps
 
     def route_waits(
@@ -663,6 +723,11 @@ class MineEnv(gym.Env):
             dump = self.dumps[d_idx]
         return shovel, dump
 
+    def _sync_roads(self, time_min: float) -> None:
+        """Pistes fermées à ``time_min`` (M3) ; sans fermeture, le graphe n'est pas touché."""
+        if self.variant.road_closures:
+            self.graph.set_closed(self.variant.closed_edges(time_min))
+
     def _find_route(self, src: str, dst: str) -> list[str]:
         """Plus court chemin (Dijkstra sur la distance)."""
         assert self.graph is not None
@@ -712,7 +777,7 @@ class MineEnv(gym.Env):
             loaded=loaded,
             params=self.fuel,
         )
-        if self.rng_road.random() < 0.05:
+        if self.rng_road.random() < self.variant.road_wear_probability:
             edge.road_state = max(0.6, edge.road_state - 0.02)
         return travel_min, travel_fuel_l
 
@@ -728,6 +793,7 @@ class MineEnv(gym.Env):
         libération des ressources, partagée par les deux. La durée mémorisée dans
         ``last_obs_time_ms`` couvre la prévision et la construction de l'observation."""
         t0 = time.perf_counter()
+        self._sync_roads(self.current_time_min)
         free_at = self.forecast_free_at()
         obs = self._get_obs(free_at)
         self.last_obs_time_ms = (time.perf_counter() - t0) * 1_000

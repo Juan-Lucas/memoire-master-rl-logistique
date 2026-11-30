@@ -57,11 +57,17 @@ REFERENCE_DECISION_INTERVAL_MIN = 1.89
 ELAPSED_KEY = "elapsed_min"
 
 
-def per_minute_gamma(gamma: float) -> float:
-    """γ_min tel qu'une décision de durée de référence soit actualisée par ``gamma``."""
+def per_minute_gamma(gamma: float,
+                     reference_interval_min: float = REFERENCE_DECISION_INTERVAL_MIN) -> float:
+    """γ_min tel qu'une décision de durée de référence soit actualisée par ``gamma``.
+
+    ``reference_interval_min`` : 1,89 min dans toute la campagne ; autre valeur pour la
+    sensibilité de l'horizon à ce référentiel (T4 du rapport du 17/11/2026)."""
     if not 0 < gamma <= 1:
         raise ValueError(f"gamma doit être dans ]0, 1] : {gamma}")
-    return gamma ** (1.0 / REFERENCE_DECISION_INTERVAL_MIN)
+    if reference_interval_min <= 0:
+        raise ValueError(f"Intervalle de référence > 0 attendu : {reference_interval_min}")
+    return gamma ** (1.0 / reference_interval_min)
 
 
 def step_discount(gamma_per_minute: float, elapsed_min: float) -> float:

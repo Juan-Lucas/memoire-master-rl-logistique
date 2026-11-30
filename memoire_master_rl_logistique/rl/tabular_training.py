@@ -76,15 +76,20 @@ class TabularPolicy:
             state_feature=data.get("state_feature", DEFAULT_STATE_FEATURE),
         )
 
-    def predict(self, observation: np.ndarray) -> int:
-        """Action gloutonne ; ``DEFAULT_ACTION`` si l'état n'a jamais été vu."""
+    def lookup(self, observation: np.ndarray) -> int | None:
+        """Action gloutonne, ou ``None`` si l'état n'a jamais été vu (compté dans ``coverage``)."""
         state = _discretize_obs(observation, self.n_bins, self.num_shovels, self.num_dumps,
                                 self.state_feature)
         self.decisions += 1
         if state in self.q_table:
             return int(np.argmax(self.q_table[state]))
         self.unknown_states += 1
-        return DEFAULT_ACTION
+        return None
+
+    def predict(self, observation: np.ndarray) -> int:
+        """Action gloutonne ; ``DEFAULT_ACTION`` si l'état n'a jamais été vu."""
+        action = self.lookup(observation)
+        return DEFAULT_ACTION if action is None else action
 
 
 def init_tabular_training(
