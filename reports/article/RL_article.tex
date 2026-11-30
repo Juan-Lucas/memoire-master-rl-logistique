@@ -414,7 +414,7 @@ Given the current state of the mine, assign the truck that has just become avail
 
 \begin{quote}
 \textbf{Problem P2 -- Choice of a policy by regime.}
-Given a set of dispatching policies and a set of operating regimes, determine which policy performs best in each regime, whether the ranking obtained under nominal conditions holds under disruption, and whether a policy learned under nominal conditions keeps its performance when deployed without retraining in another regime.
+Given a set of dispatching policies and a set of operating regimes, determine which policy performs best in each regime, whether the ranking obtained under nominal conditions holds under disruption, and \corr{how much of its performance a policy learned under nominal conditions retains} when deployed without retraining in another regime.
 \end{quote}
 
 Problem P1 is formalised in \cref{sec:smdp}. Problem P2 is addressed by the experimental protocol of \cref{sec:design}.
@@ -1936,7 +1936,7 @@ Future work will address \corr{the exploration, normalisation and training budge
 
 \section*{Code availability}
 
-The source code of the simulator, the training and evaluation scripts and the list of seeds used for the 30 replications (seeds 42 to 71) are available on GitHub at \url{https://github.com/Juan-Lucas/memoire-master-rl-logistique}.
+The source code of the simulator, the training and evaluation scripts and the list of seeds used for the 30 replications (seeds 42 to 71\corr{, and 72 to 101 for the additional evaluations}) are available on GitHub at \url{https://github.com/Juan-Lucas/memoire-master-rl-logistique}.
 
 \rev{T28, v3}{The hyperparameters, regimes, reward weights and seeds are read from the YAML files of the \texttt{configs/} directory, which are archived with each set of results. The trials of agent tuning can be rerun with the \texttt{experiments.agent\_trials} module.}
 

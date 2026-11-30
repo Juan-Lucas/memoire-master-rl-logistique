@@ -416,7 +416,7 @@ La question pratique n'est donc pas seulement de savoir si un dispatching adapta
 
 \begin{quote}
 \textbf{Problème P2 -- Choix d'une politique selon le régime.}
-Étant donné un ensemble de politiques de dispatching et un ensemble de régimes de fonctionnement, déterminer quelle politique est la plus performante dans chaque régime, si le classement obtenu en conditions nominales se maintient sous perturbation, et si une politique apprise en conditions nominales conserve sa performance lorsqu'elle est déployée sans réentraînement dans un autre régime.
+Étant donné un ensemble de politiques de dispatching et un ensemble de régimes de fonctionnement, déterminer quelle politique est la plus performante dans chaque régime, si le classement obtenu en conditions nominales se maintient sous perturbation, et \corr{quelle part de sa performance une politique apprise en conditions nominales conserve} lorsqu'elle est déployée sans réentraînement dans un autre régime.
 \end{quote}
 
 Le problème P1 est formalisé dans la \cref{sec:smdp}. Le problème P2 est traité par le protocole expérimental de la \cref{sec:design}.
@@ -1941,7 +1941,7 @@ Les travaux futurs porteront \corr{sur l'exploration, la normalisation et le bud
 
 \section*{Disponibilité du code}
 
-Le code source du simulateur, les scripts d'entraînement et d'évaluation et la liste des graines utilisées pour les 30 réplications (graines 42 à 71) sont accessibles sur GitHub à l'adresse \url{https://github.com/Juan-Lucas/memoire-master-rl-logistique}.
+Le code source du simulateur, les scripts d'entraînement et d'évaluation et la liste des graines utilisées pour les 30 réplications (graines 42 à 71\corr{, et 72 à 101 pour les évaluations complémentaires}) sont accessibles sur GitHub à l'adresse \url{https://github.com/Juan-Lucas/memoire-master-rl-logistique}.
 
 \rev{T28, v3}{Les hyperparamètres, les régimes, les poids de la récompense et les graines sont lus dans les fichiers YAML du répertoire \texttt{configs/}, qui sont archivés avec chaque jeu de résultats. Les essais de la mise au point des agents peuvent être refaits par le module \texttt{experiments.agent\_trials}.}
 
