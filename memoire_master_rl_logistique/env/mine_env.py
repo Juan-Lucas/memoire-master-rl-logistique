@@ -507,7 +507,13 @@ class MineEnv(gym.Env):
         # Flux propre au camion, avec deux tirages à chaque cycle, même sans panne :
         # le k-ième cycle de ce camion reçoit ainsi la même panne quelle que soit la politique.
         breakdown_rng = self.rng_breakdowns[idx]
-        breaks_down = breakdown_rng.random() < self.breakdown_probability
+        probability = self.breakdown_probability
+        if self.variant.breakdown_reference_min is not None:  # pannes par temps de fonctionnement (B3)
+            active_min = (cycle.travel_to_shovel_min + cycle.load_min + cycle.travel_to_dump_min
+                          + unload_min)
+            probability = 1.0 - (1.0 - probability) ** (active_min
+                                                         / self.variant.breakdown_reference_min)
+        breaks_down = breakdown_rng.random() < probability
         drawn_repair_min = breakdown_rng.uniform(*REPAIR_RANGE_MIN)
         repair_min = drawn_repair_min if breaks_down else 0.0
         if breaks_down:
