@@ -238,3 +238,5 @@ cython_debug/
 *.nav
 *.snm
 *.vrb
+# Rapports et documents privés de la directrice (hors du dépôt public, T15)
+reports/directrice/
