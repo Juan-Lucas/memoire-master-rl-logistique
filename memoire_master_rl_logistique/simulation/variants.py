@@ -33,6 +33,17 @@ class SimulationVariant:
     - ``road_closures`` : fermetures de piste (M3), quadruplets (nœud de départ, nœud
       d'arrivée, début, fin) ; une arête par sens. Un trajet commencé pendant la fermeture
       prend le plus court chemin restant ; un trajet commencé avant garde son chemin.
+    - ``breakdown_reference_min`` : pannes de camion fonction du temps de fonctionnement
+      (B3 du rapport complémentaire) au lieu d'une probabilité fixe par cycle. La
+      probabilité ``p`` du régime vaut pour un cycle de cette durée active (trajets,
+      chargement, déversement, sans les files) ; un cycle de durée active ``a`` tombe en panne
+      avec la probabilité 1 − (1 − p)^(a / référence), soit un taux par minute de
+      fonctionnement constant. ``None`` : probabilité par cycle, comme dans la campagne.
+    - ``estimated_forecast`` : attentes prévues calculées comme par un système de gestion
+      de flotte (B5 du rapport complémentaire) : seuls les événements déjà survenus
+      (départs, arrivées, débuts de service) et les durées moyennes sont utilisés, jamais une
+      durée tirée mais pas encore écoulée. ``False`` : prévision de la campagne, qui utilise
+      les heures d'arrivée et les fins de service déjà tirées.
     """
 
     load_time_scale: float = 1.0
@@ -43,6 +54,8 @@ class SimulationVariant:
     shovel_outages: tuple[tuple[int, float, float], ...] = ()
     dump_outages: tuple[tuple[int, float, float], ...] = ()
     road_closures: tuple[tuple[str, str, float, float], ...] = ()
+    breakdown_reference_min: float | None = None
+    estimated_forecast: bool = False
 
     def __post_init__(self) -> None:
         for name in ("load_time_scale", "unload_time_scale", "speed_scale"):
@@ -56,6 +69,8 @@ class SimulationVariant:
         for dump, start, end in self.dump_outages:
             if dump < 0 or not 0.0 <= start < end:
                 raise ValueError(f"Panne de verse invalide : {(dump, start, end)}")
+        if self.breakdown_reference_min is not None and self.breakdown_reference_min <= 0:
+            raise ValueError(f"Durée de référence des pannes > 0 attendue : {self.breakdown_reference_min}")
         for src, dst, start, end in self.road_closures:
             if src == dst or not 0.0 <= start < end:
                 raise ValueError(f"Fermeture de piste invalide : {(src, dst, start, end)}")

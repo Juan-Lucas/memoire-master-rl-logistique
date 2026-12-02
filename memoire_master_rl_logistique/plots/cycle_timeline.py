@@ -104,6 +104,14 @@ def step_rewards() -> list[str]:
     return ["\n".join(c) if c else "0" for c in content]
 
 
+def dump_ends() -> list[tuple[float, int]]:
+    """Fins de déversement (instant, camion) : le tonnage compte si elles ont lieu avant
+    480 min (rapport complémentaire, B8 : distinguer arrivée, fin du déversement et
+    versement de la récompense)."""
+    return [(end, truck) for truck, phases in TRUCKS.items()
+            for _, end, kind in phases if kind == "dump"]
+
+
 def draw(ax: plt.Axes) -> None:
     labels = phase_labels()
     rows = {1: 2.0, 2: 1.0}
@@ -122,6 +130,9 @@ def draw(ax: plt.Axes) -> None:
     for time_min, truck in DUMP_ARRIVALS:
         ax.plot(time_min, rows[truck] - height / 2 - 0.12, marker="*", color="black",
                 markersize=10)
+    for time_min, truck in dump_ends():
+        ax.plot(time_min, rows[truck] - height / 2 - 0.12, marker="o", color="black",
+                markerfacecolor="white", markersize=6)
 
     # Instants de décision, durées des pas et récompenses
     y0 = 0.0
@@ -151,11 +162,15 @@ def draw(ax: plt.Axes) -> None:
                               label=labels[k]) for k in STYLE]
     handles += [
         plt.Line2D([], [], marker="v", color="black", linestyle="", markersize=7,
-                   label=tr("Décision (camion libre à la verse)",
-                            "Decision (truck free at a dump)")),
+                   label=tr("Décision (camion libéré après le déversement)",
+                            "Decision (truck freed after dumping)")),
         plt.Line2D([], [], marker="*", color="black", linestyle="", markersize=10,
-                   label=tr("Arrivée à la verse : récompense $r_c$ calculée",
-                            "Arrival at the dump: reward $r_c$ computed")),
+                   label=tr("Arrivée à la verse : $r_c$ calculée,\nversée dans le pas en cours",
+                            "Arrival at the dump: $r_c$ computed,\ncredited to the current step")),
+        plt.Line2D([], [], marker="o", color="black", markerfacecolor="white", linestyle="",
+                   markersize=6,
+                   label=tr("Fin du déversement : tonnage\ncompté si avant 480 min",
+                            "End of dumping: tonnage\ncounted if before 480 min")),
     ]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3,
               fontsize=9.5, frameon=False)
