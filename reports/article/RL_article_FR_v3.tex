@@ -998,7 +998,7 @@ Les six règles de référence sont définies dans le \cref{tab:baselines} telle
 Avec $x_{jk}$ le flux chargé planifié de la pelle $j$ vers la verse $k$ et $y_{kj}$ le flux à vide de la verse $k$ vers la pelle $j$, en cycles par heure, le programme s'écrit
 \begin{align}
 \max_{x,\,y \ge 0}\ & \textstyle\sum_{j,k} x_{jk} \label{eq:lp}\\
-\text{s.t.}\ & \textstyle\sum_k x_{jk} \le u\,60/\bar t_{\mathrm{load}} \ \ \forall j, \qquad \sum_j x_{jk} \le u\,60/\bar t_{\mathrm{dump}} \ \ \forall k, \nonumber\\
+\text{\corr{s.c.}}\ & \textstyle\sum_k x_{jk} \le u\,60/\bar t_{\mathrm{load}} \ \ \forall j, \qquad \sum_j x_{jk} \le u\,60/\bar t_{\mathrm{dump}} \ \ \forall k, \nonumber\\
 & \textstyle\sum_j x_{jk} = \sum_j y_{kj} \ \ \forall k, \qquad \sum_k y_{kj} = \sum_k x_{jk} \ \ \forall j, \nonumber\\
 & \textstyle\sum_{j,k} x_{jk}\,\big(\bar t_{\mathrm{load}} + \bar\tau_{jk} + \bar t_{\mathrm{dump}} + p_b\,\bar r\big) + \sum_{k,j} y_{kj}\,\bar\tau_{kj} \le 60\,N, \nonumber
 \end{align}
