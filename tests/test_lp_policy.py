@@ -4,24 +4,24 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.baselines.lp_policy import (
+from rl_truck_dispatching.baselines.lp_policy import (
     LPDispatchPolicy,
     LPPlan,
     select_max_utilization,
 )
-from memoire_master_rl_logistique.config import experiment_config
-from memoire_master_rl_logistique.experiments.policies import (
+from rl_truck_dispatching.config import experiment_config
+from rl_truck_dispatching.experiments.policies import (
     heuristic_policies,
     lp_plan,
     make_env,
 )
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
-from memoire_master_rl_logistique.seeds import TUNING_SEEDS
-from memoire_master_rl_logistique.simulation.constants import (
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
+from rl_truck_dispatching.seeds import TUNING_SEEDS
+from rl_truck_dispatching.simulation.constants import (
     LOAD_TIME_MEAN_MIN as LOAD_MIN,
 )
-from memoire_master_rl_logistique.simulation.constants import (
+from rl_truck_dispatching.simulation.constants import (
     UNLOAD_TIME_MEAN_MIN as UNLOAD_MIN,
 )
 

@@ -4,10 +4,10 @@ récompense versée à la fin du cycle (option 1a)."""
 import numpy as np
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import STATUS_IDLE, MineEnv
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
+from rl_truck_dispatching.env.mine_env import STATUS_IDLE, MineEnv
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
 
 DECISION_PLACES = {"yard", "dump_1", "dump_2"}
 

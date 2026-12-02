@@ -24,9 +24,9 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
 
 REFERENCE_CSV = Path(__file__).with_name("regression_reference.csv")
 POLICIES = ("Fixed", "FIFO")

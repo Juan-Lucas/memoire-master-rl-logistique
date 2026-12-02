@@ -6,9 +6,9 @@ import pandas as pd
 import pytest
 from scipy import stats
 
-from memoire_master_rl_logistique.analysis import aggregate_seeds as ag
-from memoire_master_rl_logistique.analysis import statistical_tests as st
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS, SPECIALISED
+from rl_truck_dispatching.analysis import aggregate_seeds as ag
+from rl_truck_dispatching.analysis import statistical_tests as st
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS, SPECIALISED
 
 AGENT_LEVELS = {"Q-Learning": 3000.0, "SARSA": 2950.0, "DQN": 3400.0, "PPO": 3500.0}
 HEURISTIC_LEVELS = {"Fixed": 3100.0, "ShortestPath": 3200.0}

@@ -3,13 +3,13 @@
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.env.observation_builder import observation_layout
-from memoire_master_rl_logistique.experiments import disruptions as dis
-from memoire_master_rl_logistique.experiments.policies import HEURISTICS, heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.simulation.graph_model import build_mine_graph
-from memoire_master_rl_logistique.simulation.variants import SimulationVariant
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.env.observation_builder import observation_layout
+from rl_truck_dispatching.experiments import disruptions as dis
+from rl_truck_dispatching.experiments.policies import HEURISTICS, heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.simulation.graph_model import build_mine_graph
+from rl_truck_dispatching.simulation.variants import SimulationVariant
 
 SEED = 20_000  # graine de sélection
 DUMP_OUTAGE = SimulationVariant(dump_outages=(dis.DUMP_OUTAGE_WINDOW,))

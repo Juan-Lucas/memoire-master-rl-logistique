@@ -12,18 +12,18 @@ import pandas as pd
 import pytest
 from stable_baselines3.common.vec_env import VecNormalize
 
-from memoire_master_rl_logistique.rl import train_q_learning as q_learning_module
-from memoire_master_rl_logistique.rl import train_sarsa as sarsa_module
-from memoire_master_rl_logistique.rl.callbacks import KPILoggerCallback
-from memoire_master_rl_logistique.rl.checkpoints import (
+from rl_truck_dispatching.rl import train_q_learning as q_learning_module
+from rl_truck_dispatching.rl import train_sarsa as sarsa_module
+from rl_truck_dispatching.rl.callbacks import KPILoggerCallback
+from rl_truck_dispatching.rl.checkpoints import (
     CHECKPOINT_DIR,
     REPLAY_BUFFER_FILE,
     VECNORMALIZE_FILE,
     read_state,
 )
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.seeds import training_episode_seed
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.seeds import training_episode_seed
 
 
 class Interruption(Exception):

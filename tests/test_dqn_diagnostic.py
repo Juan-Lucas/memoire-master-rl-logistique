@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis import dqn_diagnostic as dd
-from memoire_master_rl_logistique.rl.time_discount import per_minute_gamma
-from memoire_master_rl_logistique.simulation.reward import RewardWeights
+from rl_truck_dispatching.analysis import dqn_diagnostic as dd
+from rl_truck_dispatching.rl.time_discount import per_minute_gamma
+from rl_truck_dispatching.simulation.reward import RewardWeights
 
 
 class FakeModel:

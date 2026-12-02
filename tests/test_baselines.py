@@ -6,12 +6,12 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from memoire_master_rl_logistique.baselines.base import encode_action
-from memoire_master_rl_logistique.baselines.fifo_policy import FIFOPolicy
-from memoire_master_rl_logistique.baselines.fixed_policy import FixedAssignmentPolicy
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.baselines.base import encode_action
+from rl_truck_dispatching.baselines.fifo_policy import FIFOPolicy
+from rl_truck_dispatching.baselines.fixed_policy import FixedAssignmentPolicy
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
 
 FIFO = FIFOPolicy(num_shovels=3, num_dumps=2)
 FIXED = FixedAssignmentPolicy(num_shovels=3, num_dumps=2)

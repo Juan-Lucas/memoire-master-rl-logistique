@@ -6,18 +6,18 @@ import math
 import pytest
 from reference_values import reference
 
-from memoire_master_rl_logistique.baselines.fixed_policy import FixedAssignmentPolicy
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.main import training_dir
-from memoire_master_rl_logistique.rl.evaluate_agent import evaluate_policy
-from memoire_master_rl_logistique.rl.model_paths import RESULTS_DIR, ensure_new_model, model_dir
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
-from memoire_master_rl_logistique.seeds import TRAIN_SEEDS
+from rl_truck_dispatching.baselines.fixed_policy import FixedAssignmentPolicy
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.main import training_dir
+from rl_truck_dispatching.rl.evaluate_agent import evaluate_policy
+from rl_truck_dispatching.rl.model_paths import RESULTS_DIR, ensure_new_model, model_dir
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.seeds import TRAIN_SEEDS
 
 
 def fixed_policy_fn():

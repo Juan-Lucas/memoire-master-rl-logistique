@@ -3,23 +3,23 @@
 import numpy as np
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.env.observation_builder import observation_layout
-from memoire_master_rl_logistique.experiments.policies import (
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.env.observation_builder import observation_layout
+from rl_truck_dispatching.experiments.policies import (
     agent_policy_fn,
     heuristic_policies,
     make_env,
 )
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.discretize import (
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.discretize import (
     DEFAULT_N_BINS,
     WAIT_SATURATION_MIN,
     WAIT_SCALE,
     _discretize_obs,
     state_space_size,
 )
-from memoire_master_rl_logistique.rl.tabular_training import DEFAULT_ACTION, TabularPolicy
+from rl_truck_dispatching.rl.tabular_training import DEFAULT_ACTION, TabularPolicy
 
 LAYOUT = observation_layout(3, 2)
 
@@ -127,7 +127,7 @@ def test_la_politique_garde_sa_representation(tmp_path):
     cette clé) est lue avec la pelle la plus proche."""
     import pickle
 
-    from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
+    from rl_truck_dispatching.rl.train_q_learning import train_q_learning
 
     train_q_learning(n_episodes=2, episode_minutes=60.0, output_dir=str(tmp_path),
                      state_feature="best_route", checkpoint_every=None)

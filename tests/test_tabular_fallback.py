@@ -6,15 +6,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.experiments import tabular_fallback as tf
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.discretize import _discretize_obs
-from memoire_master_rl_logistique.rl.model_loading import model_file
-from memoire_master_rl_logistique.rl.model_paths import model_dir
-from memoire_master_rl_logistique.rl.tabular_training import DEFAULT_ACTION, TabularPolicy
-from memoire_master_rl_logistique.seeds import EXTENSION_EVAL_SEEDS, TRAIN_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.experiments import tabular_fallback as tf
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.discretize import _discretize_obs
+from rl_truck_dispatching.rl.model_loading import model_file
+from rl_truck_dispatching.rl.model_paths import model_dir
+from rl_truck_dispatching.rl.tabular_training import DEFAULT_ACTION, TabularPolicy
+from rl_truck_dispatching.seeds import EXTENSION_EVAL_SEEDS, TRAIN_SEEDS, TUNING_SEEDS
 
 NOMINAL = SCENARIOS["nominal"]
 SEED = TUNING_SEEDS[0]
@@ -117,9 +117,9 @@ def test_evaluation_unique(tmp_path):
 
 def test_evaluation_bout_en_bout_sur_vraies_q_tables(tmp_path):
     """Une graine, régime nominal, Q-tables minimales sauvegardées comme à l'entraînement."""
-    pytest.importorskip("memoire_master_rl_logistique.rl.train_q_learning")
-    from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-    from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
+    pytest.importorskip("rl_truck_dispatching.rl.train_q_learning")
+    from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+    from rl_truck_dispatching.rl.train_sarsa import train_sarsa
     trainers = {"Q-Learning": train_q_learning, "SARSA": train_sarsa}
     for algo, train in trainers.items():
         for s in TRAIN_SEEDS:

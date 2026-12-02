@@ -9,21 +9,21 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis import learning_curves as lc
-from memoire_master_rl_logistique.analysis import sample_efficiency as se
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.plots import (
+from rl_truck_dispatching.analysis import learning_curves as lc
+from rl_truck_dispatching.analysis import sample_efficiency as se
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.plots import (
     convergence_deeprl,
     convergence_qlearning_sarsa,
     exploration_exploitation,
     policy_value_loss,
     td_error,
 )
-from memoire_master_rl_logistique.rl.model_paths import model_dir
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.rl.model_paths import model_dir
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS = (1, 2)
@@ -210,7 +210,7 @@ def test_intervalles_vides_relies_dans_la_figure():
     disparaissent, comme l'entropie de PPO journalisée tous les 1 024 pas)."""
     import matplotlib.pyplot as plt
 
-    from memoire_master_rl_logistique.plots.common import plot_band
+    from rl_truck_dispatching.plots.common import plot_band
 
     curve = pd.DataFrame({"x": [0.5, 1.5, 2.5, 3.5], "n_runs": [2, 0, 1, 2],
                           "mean": [1.0, np.nan, 2.0, 3.0],
@@ -233,7 +233,7 @@ def test_regime_absent_ne_produit_aucune_figure(campaign, tmp_path):
 # --- Réentraînements séparés supprimés (N7) ------------------------------------------
 
 def test_plus_de_reentrainement_pour_les_figures():
-    assert importlib.util.find_spec("memoire_master_rl_logistique.rl.diagnostics") is None
+    assert importlib.util.find_spec("rl_truck_dispatching.rl.diagnostics") is None
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     assert "rl.diagnostics" not in makefile and "losscurve" not in makefile
     assert "reports/figures " not in makefile and "FIGURES ?= reports/figures_v2" in makefile

@@ -2,7 +2,7 @@
 # GLOBALS                                                                       #
 #################################################################################
 
-PROJECT_NAME = memoire-master-rl-logistique
+PROJECT_NAME = rl-truck-dispatching-benchmark
 PYTHON_VERSION = 3.11.11
 PYTHON_INTERPRETER = python
 
@@ -71,11 +71,11 @@ FIGURES ?= reports/figures_v2
 ## Courbes de convergence, pertes, erreur TD et exploration des modèles de la campagne
 .PHONY: training-figures
 training-figures:
-	$(PYTHON_INTERPRETER) -m memoire_master_rl_logistique.plots.convergence_qlearning_sarsa $(RESULTS) $(FIGURES)
-	$(PYTHON_INTERPRETER) -m memoire_master_rl_logistique.plots.convergence_deeprl $(RESULTS) $(FIGURES)
-	$(PYTHON_INTERPRETER) -m memoire_master_rl_logistique.plots.td_error $(RESULTS) $(FIGURES)
-	$(PYTHON_INTERPRETER) -m memoire_master_rl_logistique.plots.policy_value_loss $(RESULTS) $(FIGURES)
-	$(PYTHON_INTERPRETER) -m memoire_master_rl_logistique.plots.exploration_exploitation $(RESULTS) $(FIGURES)
+	$(PYTHON_INTERPRETER) -m rl_truck_dispatching.plots.convergence_qlearning_sarsa $(RESULTS) $(FIGURES)
+	$(PYTHON_INTERPRETER) -m rl_truck_dispatching.plots.convergence_deeprl $(RESULTS) $(FIGURES)
+	$(PYTHON_INTERPRETER) -m rl_truck_dispatching.plots.td_error $(RESULTS) $(FIGURES)
+	$(PYTHON_INTERPRETER) -m rl_truck_dispatching.plots.policy_value_loss $(RESULTS) $(FIGURES)
+	$(PYTHON_INTERPRETER) -m rl_truck_dispatching.plots.exploration_exploitation $(RESULTS) $(FIGURES)
 
 
 #################################################################################

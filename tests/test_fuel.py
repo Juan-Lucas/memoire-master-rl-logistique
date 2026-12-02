@@ -4,16 +4,16 @@ niveau moyen ramené au Caterpillar Performance Handbook (modèle du 22 octobre 
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.baselines import shortest_path_policy as sp
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.seeds import TUNING_SEEDS
-from memoire_master_rl_logistique.simulation.constants import (
+from rl_truck_dispatching.baselines import shortest_path_policy as sp
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.seeds import TUNING_SEEDS
+from rl_truck_dispatching.simulation.constants import (
     FUEL_REFERENCE_L_PER_H,
     FUEL_TRAVEL_SCALE,
 )
-from memoire_master_rl_logistique.simulation.fuel_model import (
+from rl_truck_dispatching.simulation.fuel_model import (
     DEFAULT_FUEL,
     FuelParams,
     estimate_idle_fuel_l,

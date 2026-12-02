@@ -5,11 +5,11 @@ import pandas as pd
 import pytest
 from reference_values import reference
 
-from memoire_master_rl_logistique.baselines.fixed_policy import FixedAssignmentPolicy
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
-from memoire_master_rl_logistique.simulation.entities import CycleRecord
+from rl_truck_dispatching.baselines.fixed_policy import FixedAssignmentPolicy
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
+from rl_truck_dispatching.simulation.entities import CycleRecord
 
 
 def fixed_fn():

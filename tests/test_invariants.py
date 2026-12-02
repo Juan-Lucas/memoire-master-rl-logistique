@@ -10,15 +10,15 @@ Politique aléatoire avec des ATTENDRE, sur les trois régimes et des graines de
 import numpy as np
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import (
+from rl_truck_dispatching.env.mine_env import (
     STATUS_IDLE,
     STATUS_TO_DUMP,
     STATUS_TO_SHOVEL,
     MineEnv,
 )
-from memoire_master_rl_logistique.experiments.policies import make_env
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
-from memoire_master_rl_logistique.simulation.fuel_model import DEFAULT_FUEL
+from rl_truck_dispatching.experiments.policies import make_env
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
+from rl_truck_dispatching.simulation.fuel_model import DEFAULT_FUEL
 
 SEEDS = (20_000, 20_001)  # graines de sélection : jamais celles de l'évaluation
 STATUSES = {STATUS_IDLE, STATUS_TO_SHOVEL, STATUS_TO_DUMP}

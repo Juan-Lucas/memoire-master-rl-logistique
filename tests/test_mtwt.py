@@ -3,13 +3,13 @@
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.baselines.base import encode_action
-from memoire_master_rl_logistique.baselines.fifo_policy import FIFOPolicy
-from memoire_master_rl_logistique.baselines.mtwt_policy import MTWTPolicy
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.baselines.base import encode_action
+from rl_truck_dispatching.baselines.fifo_policy import FIFOPolicy
+from rl_truck_dispatching.baselines.mtwt_policy import MTWTPolicy
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
 
 
 @pytest.fixture(scope="module")

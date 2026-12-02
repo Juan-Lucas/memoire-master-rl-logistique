@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.plots.benchmark_comparisons import (
+from rl_truck_dispatching.plots.benchmark_comparisons import (
     main,
     pareto_front,
     summarise,
@@ -64,7 +64,7 @@ def test_main_ecrit_les_trois_figures(tmp_path):
 def test_courbes_de_la_campagne(tmp_path):
     """Une figure, trois panneaux (régimes), à partir du CSV des courbes de la campagne ;
     jamais d'écrasement sans --overwrite."""
-    from memoire_master_rl_logistique.plots.campaign_curves import main as curves_main
+    from rl_truck_dispatching.plots.campaign_curves import main as curves_main
 
     rows = [dict(x=p, progress_pct=p, n_runs=5, mean=4000 + p, ci_low=3990 + p,
                  ci_high=4010 + p, algorithm=a, scenario=s)
@@ -82,8 +82,8 @@ def test_courbes_de_la_campagne(tmp_path):
 def test_figures_avec_plusieurs_graines_d_entrainement(tmp_path):
     """Campagne : un agent a 5 modèles. La barre est la moyenne de ses modèles, et l'IC
     porte sur les 30 réplications (moyennées sur les modèles), pas sur 150 épisodes."""
-    from memoire_master_rl_logistique.analysis import statistical_tests as st
-    from memoire_master_rl_logistique.plots import benchmark_comparisons as bc
+    from rl_truck_dispatching.analysis import statistical_tests as st
+    from rl_truck_dispatching.plots import benchmark_comparisons as bc
 
     rows = []
     for scenario, trucks in (("nominal", 12), ("high_load", 18), ("high_breakdown", 12)):
@@ -107,7 +107,7 @@ def test_figures_avec_plusieurs_graines_d_entrainement(tmp_path):
 def test_schema_des_regimes(tmp_path):
     """Les trois régimes avec la probabilité de panne par cycle (plus de camions « en
     panne » dessinés) ; jamais d'écrasement sans --overwrite."""
-    from memoire_master_rl_logistique.plots import scenarios_schematic as sc
+    from rl_truck_dispatching.plots import scenarios_schematic as sc
 
     assert [s["name"] for s in sc.SCENARIOS] == ["Nominal", "High load", "Frequent breakdowns"]
     assert [s["breakdown_pct"] for s in sc.SCENARIOS] == [2, 2, 10]
@@ -125,9 +125,9 @@ def test_figures_sans_titre_dans_l_image(tmp_path, monkeypatch):
     général ; la légende des régimes des barres est au-dessus du graphique."""
     import matplotlib.pyplot as plt
 
-    from memoire_master_rl_logistique.plots import behaviour as bh
-    from memoire_master_rl_logistique.plots import benchmark_comparisons as bc
-    from memoire_master_rl_logistique.plots import robustness as rb
+    from rl_truck_dispatching.plots import behaviour as bh
+    from rl_truck_dispatching.plots import benchmark_comparisons as bc
+    from rl_truck_dispatching.plots import robustness as rb
 
     monkeypatch.setattr(plt, "close", lambda *args, **kwargs: None)  # garder les figures
     plt.close("all")
@@ -158,7 +158,7 @@ def test_figures_sans_titre_dans_l_image(tmp_path, monkeypatch):
 def test_libelles_des_figures_en_anglais(tmp_path):
     """La version anglaise de l'article a ses propres figures : mêmes données, textes en
     anglais ; revenir au français remet les libellés français."""
-    from memoire_master_rl_logistique.plots import common
+    from rl_truck_dispatching.plots import common
 
     try:
         common.set_language("en")
@@ -181,8 +181,8 @@ def test_chronologie_du_cycle_suit_les_regles_du_simulateur():
     celles de env/mine_env.py. Phases contiguës, ATTENDRE de 0,2 à 5 min et terminée par un
     événement, décision à la fin du déversement, récompense calculée à l'arrivée à la verse
     et versée au pas (tau_l, tau_l+1], tonnage nul si le déversement finit après 480 min."""
-    from memoire_master_rl_logistique.plots import common
-    from memoire_master_rl_logistique.plots import cycle_timeline as ct
+    from rl_truck_dispatching.plots import common
+    from rl_truck_dispatching.plots import cycle_timeline as ct
 
     for phases in ct.TRUCKS.values():
         assert all(a[1] == b[0] for a, b in zip(phases, phases[1:]))
@@ -221,8 +221,8 @@ def test_chronologie_du_cycle_suit_les_regles_du_simulateur():
 
 @pytest.mark.parametrize("lang", ["fr", "en"])
 def test_chronologie_du_cycle_png_et_pdf(tmp_path, lang):
-    from memoire_master_rl_logistique.plots import common
-    from memoire_master_rl_logistique.plots import cycle_timeline as ct
+    from rl_truck_dispatching.plots import common
+    from rl_truck_dispatching.plots import cycle_timeline as ct
 
     try:
         out = ct.main(tmp_path, lang=lang)
@@ -237,7 +237,7 @@ def test_chronologie_du_cycle_png_et_pdf(tmp_path, lang):
 def test_figures_lisibles_en_noir_et_blanc():
     """En niveaux de gris, couleurs proches : régimes et pelles se distinguent aussi par leurs
     hachures, les agents par leur style de trait."""
-    from memoire_master_rl_logistique.plots import behaviour, common
+    from rl_truck_dispatching.plots import behaviour, common
 
     hatches = [common.SCENARIO_HATCHES[s] for s in common.MAIN_SCENARIOS]
     assert len(set(hatches)) >= 2 and common.SCENARIO_HATCHES["high_breakdown"]

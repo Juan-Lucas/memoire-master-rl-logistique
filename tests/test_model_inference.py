@@ -4,11 +4,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis.model_inference import (
+from rl_truck_dispatching.analysis.model_inference import (
     cohens_dz,
     hierarchical_bootstrap_ci,
 )
-from memoire_master_rl_logistique.analysis.statistical_tests import cohens_d
+from rl_truck_dispatching.analysis.statistical_tests import cohens_d
 
 
 def test_d_apparie():

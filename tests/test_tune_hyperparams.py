@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.experiments.tune_hyperparams import (
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.experiments.tune_hyperparams import (
     GRIDS,
     TUNING_SEEDS,
     config_id,

@@ -5,16 +5,16 @@ import dataclasses
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis.statistical_tests import load_results, paired_table
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments import run_benchmark as rb
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.model_paths import model_dir
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
-from memoire_master_rl_logistique.seeds import (
+from rl_truck_dispatching.analysis.statistical_tests import load_results, paired_table
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments import run_benchmark as rb
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.model_paths import model_dir
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.seeds import (
     EVAL_SEEDS,
     EXTENSION_EVAL_SEEDS,
     TRAIN_SEEDS,

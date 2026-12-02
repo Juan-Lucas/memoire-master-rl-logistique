@@ -6,8 +6,8 @@ import json
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis import reward_diagnostics
-from memoire_master_rl_logistique.analysis.reward_diagnostics import (
+from rl_truck_dispatching.analysis import reward_diagnostics
+from rl_truck_dispatching.analysis.reward_diagnostics import (
     DIAGNOSTIC_SEEDS,
     constant_action_policy,
     option_b_rankings,
@@ -17,8 +17,8 @@ from memoire_master_rl_logistique.analysis.reward_diagnostics import (
     reference_policies,
     reward_by_policy,
 )
-from memoire_master_rl_logistique.config import hyperparameters
-from memoire_master_rl_logistique.experiments.agent_trials import (
+from rl_truck_dispatching.config import hyperparameters
+from rl_truck_dispatching.experiments.agent_trials import (
     ARCHIVED_TRIALS,
     OPTION_B,
     PER_DECISION,
@@ -28,10 +28,10 @@ from memoire_master_rl_logistique.experiments.agent_trials import (
     list_trials,
     run_trial,
 )
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.model_loading import model_file
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.seeds import EVAL_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.model_loading import model_file
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.seeds import EVAL_SEEDS, TUNING_SEEDS
 
 SHORT = replace(SCENARIOS["nominal"], episode_minutes=60.0)
 

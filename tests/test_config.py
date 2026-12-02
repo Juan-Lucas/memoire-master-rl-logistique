@@ -11,27 +11,27 @@ import sys
 import pytest
 import yaml
 
-from memoire_master_rl_logistique import config
-from memoire_master_rl_logistique.config import (
+from rl_truck_dispatching import config
+from rl_truck_dispatching.config import (
     CONFIG_DIR_ENV,
     CONFIG_FILES,
     experiment_config,
     hyperparameters,
     snapshot_configs,
 )
-from memoire_master_rl_logistique.experiments import run_benchmark as rb
-from memoire_master_rl_logistique.experiments.scenarios import (
+from rl_truck_dispatching.experiments import run_benchmark as rb
+from rl_truck_dispatching.experiments.scenarios import (
     MAIN_SCENARIOS,
     SCENARIOS,
     _build_scenarios,
 )
-from memoire_master_rl_logistique.rl.discretize import DEFAULT_N_BINS
-from memoire_master_rl_logistique.rl.time_discount import per_minute_gamma
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
-from memoire_master_rl_logistique.seeds import EVAL_SEEDS, TRAIN_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.rl.discretize import DEFAULT_N_BINS
+from rl_truck_dispatching.rl.time_discount import per_minute_gamma
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.seeds import EVAL_SEEDS, TRAIN_SEEDS, TUNING_SEEDS
 
 # Valeurs d'avant T28 (recopiées en dur dans scenarios.py) : la lecture des YAML doit
 # les redonner exactement. (truck_count, breakdown_probability, w4) ; le reste est commun.
@@ -164,7 +164,7 @@ def test_variable_d_environnement(config_copy):
         c["scenarios"]["high_load"].update(truck_count=20),
         c["seeds"]["evaluation"].update(start=100),
     ))
-    code = ("from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS;"
+    code = ("from rl_truck_dispatching.experiments.scenarios import SCENARIOS;"
             "print(SCENARIOS['high_load'].truck_count, SCENARIOS['nominal'].seeds[0])")
     env = {**os.environ, CONFIG_DIR_ENV: str(directory)}
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True,

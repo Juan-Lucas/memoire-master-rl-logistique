@@ -1,9 +1,9 @@
 # Configuration des expériences (T28) : graines, régimes, réglage des hyperparamètres.
-# Lue par memoire_master_rl_logistique/config.py ; c'est la seule source de ces valeurs.
+# Lue par rl_truck_dispatching/config.py ; c'est la seule source de ces valeurs.
 # Pour relancer une expérience avec la configuration archivée dans un dossier de résultats :
-#   MINE_RL_CONFIG_DIR=<dossier>/configs_<run_id> python -m memoire_master_rl_logistique.experiments.run_benchmark <nouveau dossier>
+#   MINE_RL_CONFIG_DIR=<dossier>/configs_<run_id> python -m rl_truck_dispatching.experiments.run_benchmark <nouveau dossier>
 
-project: memoire-master-rl-logistique
+project: rl-truck-dispatching-benchmark
 
 # Trois ensembles disjoints (T26, vérifié par tests/test_seeds.py).
 seeds:

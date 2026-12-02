@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.experiments import ablation_study
-from memoire_master_rl_logistique.experiments.ablation_study import (
+from rl_truck_dispatching.experiments import ablation_study
+from rl_truck_dispatching.experiments.ablation_study import (
     ABLATION_SCENARIOS,
     ablation_table,
     run_ablation,

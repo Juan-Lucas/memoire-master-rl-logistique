@@ -78,11 +78,11 @@ All parameters (regimes, seeds, hyperparameters, reward weights) are read from `
 **Campaign** (`experiments/campaign.py`; about 5 days of computation on a 4-core, 8-thread CPU):
 
 ```bash
-python -m memoire_master_rl_logistique.experiments.campaign train     DIR --workers 4  # 90 training runs
-python -m memoire_master_rl_logistique.experiments.campaign evaluate  DIR --workers 4  # single evaluation
-python -m memoire_master_rl_logistique.experiments.campaign analyze   DIR              # tests, aggregation, transfer, ablation
-python -m memoire_master_rl_logistique.experiments.campaign behaviour DIR --workers 4  # allocation among shovels (verified replay)
-python -m memoire_master_rl_logistique.experiments.campaign rehearse  EMPTY_DIR        # small-scale rehearsal (~30 min)
+python -m rl_truck_dispatching.experiments.campaign train     DIR --workers 4  # 90 training runs
+python -m rl_truck_dispatching.experiments.campaign evaluate  DIR --workers 4  # single evaluation
+python -m rl_truck_dispatching.experiments.campaign analyze   DIR              # tests, aggregation, transfer, ablation
+python -m rl_truck_dispatching.experiments.campaign behaviour DIR --workers 4  # allocation among shovels (verified replay)
+python -m rl_truck_dispatching.experiments.campaign rehearse  EMPTY_DIR        # small-scale rehearsal (~30 min)
 ```
 
 `train` resumes where it stopped; `evaluate` refuses to start if a model is missing. The agent tuning trials are rerun with `experiments.agent_trials`. The trained models are kept out of git.
@@ -90,8 +90,8 @@ python -m memoire_master_rl_logistique.experiments.campaign rehearse  EMPTY_DIR 
 **Additional evaluations** (same pattern for each module of the table above):
 
 ```bash
-python -m memoire_master_rl_logistique.experiments.forecast_info run DIR --models data/results_v2/campagne --workers 4
-python -m memoire_master_rl_logistique.experiments.forecast_info analyze DIR
+python -m rl_truck_dispatching.experiments.forecast_info run DIR --models data/results_v2/campagne --workers 4
+python -m rl_truck_dispatching.experiments.forecast_info analyze DIR
 ```
 
 A run refuses to overwrite existing results: each set of seeds is evaluated once.
@@ -99,10 +99,10 @@ A run refuses to overwrite existing results: each set of seeds is evaluated once
 **Result figures** (`--lang en` for English labels):
 
 ```bash
-python -m memoire_master_rl_logistique.plots.benchmark_comparisons CSV OUT_DIR
-python -m memoire_master_rl_logistique.plots.robustness            CSV OUT_DIR
-python -m memoire_master_rl_logistique.plots.campaign_curves       DIR/analyses/courbes_productivity_tph.csv OUT_DIR
-python -m memoire_master_rl_logistique.plots.behaviour             DIR/analyses/comportement/behaviour_summary.csv OUT_DIR
+python -m rl_truck_dispatching.plots.benchmark_comparisons CSV OUT_DIR
+python -m rl_truck_dispatching.plots.robustness            CSV OUT_DIR
+python -m rl_truck_dispatching.plots.campaign_curves       DIR/analyses/courbes_productivity_tph.csv OUT_DIR
+python -m rl_truck_dispatching.plots.behaviour             DIR/analyses/comportement/behaviour_summary.csv OUT_DIR
 ```
 
 The diagrams of Figures 1 to 5 (framework, software architecture, decision process, cycle chronology, regimes) are in `reports/article/v3/en/figures/` (English) and `reports/article/v3/figures/` (French).
@@ -112,7 +112,7 @@ The diagrams of Figures 1 to 5 (framework, software architecture, decision proce
 ## Repository structure
 
 ```
-memoire_master_rl_logistique/
+rl_truck_dispatching/
   env/          Gymnasium environment (MineEnv, 23-component state, predicted waiting)
   simulation/   event engine, road network, fuel, reward, simulator variants
   rl/           PPO, DQN, Q-Learning, SARSA training (discounting per minute)

@@ -6,15 +6,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.policies import (
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.policies import (
     HEURISTICS,
     heuristic_policies,
     make_env,
 )
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.simulation.reward import (
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.simulation.reward import (
     OPPORTUNITY_CYCLE_MIN,
     RewardWeights,
     compute_reward,
