@@ -5,16 +5,16 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis.behavior import (
+from rl_truck_dispatching.analysis.behavior import (
     behaviour_latex,
     behaviour_runs,
     behaviour_summary,
     episode_behaviour,
 )
-from memoire_master_rl_logistique.experiments.policies import agent_policies, heuristic_policies
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS
-from memoire_master_rl_logistique.plots.behaviour import main as plot_main
-from memoire_master_rl_logistique.simulation.entities import CycleRecord
+from rl_truck_dispatching.experiments.policies import agent_policies, heuristic_policies
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS
+from rl_truck_dispatching.plots.behaviour import main as plot_main
+from rl_truck_dispatching.simulation.entities import CycleRecord
 
 V1_MODELS = Path(__file__).parent.parent / "data" / "results_v1_article"
 SHOVELS = ["S1", "S2", "S3"]

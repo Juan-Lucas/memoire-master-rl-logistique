@@ -11,18 +11,18 @@ import pandas as pd
 import pytest
 from reference_values import reference
 
-from memoire_master_rl_logistique.analysis.robustness import (
+from rl_truck_dispatching.analysis.robustness import (
     QUEUE_WAIT,
     TOTAL_WAIT,
     wait_change_pct,
     wait_column,
 )
-from memoire_master_rl_logistique.baselines.fixed_policy import FixedAssignmentPolicy
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.simulation.entities import Truck
-from memoire_master_rl_logistique.simulation.kpi import compute_kpis
+from rl_truck_dispatching.baselines.fixed_policy import FixedAssignmentPolicy
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.simulation.entities import Truck
+from rl_truck_dispatching.simulation.kpi import compute_kpis
 
 
 def fixed_episode(seed, scenario="nominal"):

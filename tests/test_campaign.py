@@ -3,9 +3,9 @@
 import pytest
 import yaml
 
-from memoire_master_rl_logistique.config import experiment_config, hyperparameters
-from memoire_master_rl_logistique.experiments import campaign
-from memoire_master_rl_logistique.experiments.campaign import (
+from rl_truck_dispatching.config import experiment_config, hyperparameters
+from rl_truck_dispatching.experiments import campaign
+from rl_truck_dispatching.experiments.campaign import (
     EVALUATED_SCENARIOS,
     TrainJob,
     campaign_jobs,
@@ -13,7 +13,7 @@ from memoire_master_rl_logistique.experiments.campaign import (
     rehearsal_config,
     train,
 )
-from memoire_master_rl_logistique.seeds import EVAL_SEEDS, TRAIN_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.seeds import EVAL_SEEDS, TRAIN_SEEDS, TUNING_SEEDS
 
 
 def test_entrainements_de_la_campagne():
@@ -40,7 +40,7 @@ def test_regimes_evalues():
 
 def _fake_runner(job, root):
     """Écrit un fichier de modèle vide au bon endroit, sans entraîner."""
-    from memoire_master_rl_logistique.rl.model_loading import model_file
+    from rl_truck_dispatching.rl.model_loading import model_file
 
     directory = job.directory(root)
     directory.mkdir(parents=True, exist_ok=True)
@@ -118,7 +118,7 @@ def test_journal_ecrit_pendant_l_entrainement(tmp_path, monkeypatch):
     disque avant la fin de l'entraînement."""
     import sys
 
-    from memoire_master_rl_logistique.experiments import run_benchmark
+    from rl_truck_dispatching.experiments import run_benchmark
 
     job = TrainJob("PPO", "nominal", 1)
     log = tmp_path / campaign.LOG_DIR / f"{job.label()}.log"

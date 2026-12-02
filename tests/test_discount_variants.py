@@ -8,16 +8,16 @@ from pathlib import Path
 
 import pytest
 
-from memoire_master_rl_logistique.experiments import retraining as rt
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl import agent_variants as av
-from memoire_master_rl_logistique.rl.model_loading import model_file
-from memoire_master_rl_logistique.rl.model_paths import model_dir
-from memoire_master_rl_logistique.rl.time_discount import (
+from rl_truck_dispatching.experiments import retraining as rt
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl import agent_variants as av
+from rl_truck_dispatching.rl.model_loading import model_file
+from rl_truck_dispatching.rl.model_paths import model_dir
+from rl_truck_dispatching.rl.time_discount import (
     REFERENCE_DECISION_INTERVAL_MIN,
     per_minute_gamma,
 )
-from memoire_master_rl_logistique.seeds import TRAIN_SEEDS
+from rl_truck_dispatching.seeds import TRAIN_SEEDS
 
 NOMINAL = SCENARIOS["nominal"]
 ROOT = Path(__file__).resolve().parents[1]

@@ -6,12 +6,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.experiments import breakdown_model as bm
-from memoire_master_rl_logistique.experiments.policies import HEURISTICS, heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.seeds import EXTENSION_EVAL_SEEDS, TUNING_SEEDS
-from memoire_master_rl_logistique.simulation.variants import SimulationVariant
+from rl_truck_dispatching.experiments import breakdown_model as bm
+from rl_truck_dispatching.experiments.policies import HEURISTICS, heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.seeds import EXTENSION_EVAL_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.simulation.variants import SimulationVariant
 
 SEED = TUNING_SEEDS[0]
 

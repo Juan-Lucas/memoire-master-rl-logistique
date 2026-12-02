@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from memoire_master_rl_logistique.baselines.fifo_policy import FIFOPolicy
-from memoire_master_rl_logistique.env.mine_env import MineEnv
+from rl_truck_dispatching.baselines.fifo_policy import FIFOPolicy
+from rl_truck_dispatching.env.mine_env import MineEnv
 
 
 class TestMineEnv(unittest.TestCase):

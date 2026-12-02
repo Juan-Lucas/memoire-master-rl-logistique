@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis.statistical_tests import (
+from rl_truck_dispatching.analysis.statistical_tests import (
     PAIRS,
     V1_PAIRS,
     format_p,

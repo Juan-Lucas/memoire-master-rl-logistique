@@ -2,12 +2,12 @@
 
 import pytest
 
-from memoire_master_rl_logistique.experiments import policies
-from memoire_master_rl_logistique.experiments import sensitivity as sens
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.simulation.variants import NOMINAL_VARIANT, SimulationVariant
+from rl_truck_dispatching.experiments import policies
+from rl_truck_dispatching.experiments import sensitivity as sens
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.simulation.variants import NOMINAL_VARIANT, SimulationVariant
 
 SEED = 20_000  # graine de sélection
 

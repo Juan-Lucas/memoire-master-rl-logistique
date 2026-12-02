@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from stable_baselines3.common.vec_env import VecNormalize
 
-from memoire_master_rl_logistique.rl.train_ppo import REWARD_CLIP, VECNORMALIZE_FILE, train_ppo
+from rl_truck_dispatching.rl.train_ppo import REWARD_CLIP, VECNORMALIZE_FILE, train_ppo
 
 COMMON = dict(total_timesteps=2_048, episode_minutes=60.0, progress_bar=False)
 

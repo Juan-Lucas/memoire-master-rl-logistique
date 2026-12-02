@@ -3,15 +3,15 @@
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.baselines.mtwt_fuel_policy import FuelAwareMTWTPolicy
-from memoire_master_rl_logistique.experiments import energy
-from memoire_master_rl_logistique.experiments.policies import (
+from rl_truck_dispatching.baselines.mtwt_fuel_policy import FuelAwareMTWTPolicy
+from rl_truck_dispatching.experiments import energy
+from rl_truck_dispatching.experiments.policies import (
     _baseline_fn,
     heuristic_policies,
     make_env,
 )
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
 
 SEED = 20_000  # graine de sélection
 

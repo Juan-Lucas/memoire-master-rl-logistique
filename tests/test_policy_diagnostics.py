@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis import policy_diagnostics as pdg
-from memoire_master_rl_logistique.simulation.entities import CycleRecord
+from rl_truck_dispatching.analysis import policy_diagnostics as pdg
+from rl_truck_dispatching.simulation.entities import CycleRecord
 
 
 def _record(truck, start, kind, wait=0.0):

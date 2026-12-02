@@ -6,19 +6,19 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis.statistical_tests import load_results, select_mode
-from memoire_master_rl_logistique.analysis.transfer import transfer_table
-from memoire_master_rl_logistique.experiments import policies
-from memoire_master_rl_logistique.experiments import run_benchmark as rb
-from memoire_master_rl_logistique.experiments.scenarios import (
+from rl_truck_dispatching.analysis.statistical_tests import load_results, select_mode
+from rl_truck_dispatching.analysis.transfer import transfer_table
+from rl_truck_dispatching.experiments import policies
+from rl_truck_dispatching.experiments import run_benchmark as rb
+from rl_truck_dispatching.experiments.scenarios import (
     SCENARIOS,
     SPECIALISED,
     TRANSFERRED,
     evaluation_mode,
     training_regimes,
 )
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
 
 V1_MODELS = Path("data/results_v1_article")
 HEURISTICS = set(policies.HEURISTICS)
@@ -202,7 +202,7 @@ def test_cout_du_transfert_csv_sans_mode():
 def _tiny_campaign(monkeypatch, tmp_path, regime="high_breakdown"):
     """Mini-campagne : Q-Learning seul (1 épisode d'entraînement), 5 graines
     d'entraînement, 2 graines d'évaluation ; évaluée puis écrite comme la vraie."""
-    from memoire_master_rl_logistique.analysis import behavior
+    from rl_truck_dispatching.analysis import behavior
 
     scenario = dataclasses.replace(SCENARIOS[regime], seeds=[42, 43], algorithms=("Q-Learning",))
     monkeypatch.setitem(behavior.SCENARIOS, regime, scenario)
@@ -252,7 +252,7 @@ def test_rejeu_different_refuse(monkeypatch, tmp_path):
 
 
 def test_rejeu_sans_modele_refuse(monkeypatch, tmp_path):
-    from memoire_master_rl_logistique.analysis import behavior
+    from rl_truck_dispatching.analysis import behavior
 
     monkeypatch.setattr(rb, "_train", lambda *a: pytest.fail("le rejeu n'entraîne jamais"))
     with pytest.raises(FileNotFoundError, match="rien n'est entraîné"):
@@ -266,7 +266,7 @@ def test_tost_equivalence():
     20 : pas d'équivalence ; l'IC à 90 % encadre la moyenne ; marge nulle refusée."""
     import numpy as np
 
-    from memoire_master_rl_logistique.analysis.transfer import tost
+    from rl_truck_dispatching.analysis.transfer import tost
 
     rng = np.random.default_rng(0)
     small = rng.normal(0.0, 2.0, 30)

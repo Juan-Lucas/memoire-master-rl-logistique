@@ -16,18 +16,18 @@ import pytest
 from stable_baselines3 import DQN
 import torch as th
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.env.observation_builder import observation_layout
-from memoire_master_rl_logistique.experiments import retraining as rt
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl import agent_variants as av
-from memoire_master_rl_logistique.rl.model_paths import model_dir
-from memoire_master_rl_logistique.rl.time_discount import TimeDiscountReplayBuffer
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.seeds import EVAL_SEEDS, EXTENSION_EVAL_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.env.observation_builder import observation_layout
+from rl_truck_dispatching.experiments import retraining as rt
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl import agent_variants as av
+from rl_truck_dispatching.rl.model_paths import model_dir
+from rl_truck_dispatching.rl.time_discount import TimeDiscountReplayBuffer
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.seeds import EVAL_SEEDS, EXTENSION_EVAL_SEEDS, TUNING_SEEDS
 
 NOMINAL = SCENARIOS["nominal"]
 

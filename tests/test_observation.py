@@ -6,19 +6,19 @@ par route pelle → verse."""
 import numpy as np
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.env.observation_builder import (
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.env.observation_builder import (
     MAX_TRUCKS,
     observation_layout,
     observation_size,
 )
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
-from memoire_master_rl_logistique.rl.discretize import _discretize_obs
-from memoire_master_rl_logistique.rl.model_loading import load_model
-from memoire_master_rl_logistique.rl.model_metadata import EnvConfig
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import MAIN_SCENARIOS, SCENARIOS
+from rl_truck_dispatching.rl.discretize import _discretize_obs
+from rl_truck_dispatching.rl.model_loading import load_model
+from rl_truck_dispatching.rl.model_metadata import EnvConfig
+from rl_truck_dispatching.rl.train_ppo import train_ppo
 
 LAYOUT = observation_layout(3, 2)
 
@@ -177,7 +177,7 @@ def test_attente_prevue_par_route_comme_mtwt():
 def test_mtwt_lit_la_meme_attente_que_l_agent():
     """MTWT choisit la pelle de plus petite attente prévue, celle que voit l'agent : les
     deux utilisent ``simulation.forecast.forecast_route``."""
-    from memoire_master_rl_logistique.baselines.mtwt_policy import MTWTPolicy
+    from rl_truck_dispatching.baselines.mtwt_policy import MTWTPolicy
 
     env = MineEnv(breakdown_probability=0.0)
     env.reset(seed=42)
@@ -204,7 +204,7 @@ def test_une_seule_prevision_par_decision(monkeypatch):
 
 
 def test_attente_prevue_de_mauvaise_longueur_refusee():
-    from memoire_master_rl_logistique.env.observation_builder import build_observation
+    from rl_truck_dispatching.env.observation_builder import build_observation
 
     env = MineEnv()
     env.reset(seed=42)

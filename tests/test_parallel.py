@@ -8,19 +8,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.analysis.statistical_tests import DYNAMIC_COLUMNS
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments import run_benchmark as rb
-from memoire_master_rl_logistique.experiments import timing
-from memoire_master_rl_logistique.experiments.run_benchmark import PolicySpec
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.env_factory import make_training_vec_env
-from memoire_master_rl_logistique.rl.model_metadata import ModelMetadata
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
-from memoire_master_rl_logistique.seeds import training_episode_range, training_episode_seed
+from rl_truck_dispatching.analysis.statistical_tests import DYNAMIC_COLUMNS
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments import run_benchmark as rb
+from rl_truck_dispatching.experiments import timing
+from rl_truck_dispatching.experiments.run_benchmark import PolicySpec
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.env_factory import make_training_vec_env
+from rl_truck_dispatching.rl.model_metadata import ModelMetadata
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.seeds import training_episode_range, training_episode_seed
 
 TIMING_COLUMNS = {"decision_time_ms_mean", "decision_time_ms_max", "obs_time_ms_mean",
                   "obs_time_ms_max", "episode_time_s"}

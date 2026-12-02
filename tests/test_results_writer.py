@@ -2,7 +2,7 @@ import csv
 
 import pytest
 
-from memoire_master_rl_logistique.experiments.run_benchmark import write_results
+from rl_truck_dispatching.experiments.run_benchmark import write_results
 
 ROWS = [
     {"scenario": "nominal", "policy": "Fixed", "seed": 42},

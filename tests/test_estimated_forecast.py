@@ -5,12 +5,12 @@ import math
 
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import STATUS_TO_DUMP, STATUS_TO_SHOVEL
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.seeds import TUNING_SEEDS
-from memoire_master_rl_logistique.simulation.variants import SimulationVariant
+from rl_truck_dispatching.env.mine_env import STATUS_TO_DUMP, STATUS_TO_SHOVEL
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.seeds import TUNING_SEEDS
+from rl_truck_dispatching.simulation.variants import SimulationVariant
 
 SEED = TUNING_SEEDS[0]
 

@@ -3,10 +3,10 @@
 import pandas as pd
 import pytest
 
-from memoire_master_rl_logistique.experiments import forecast_info as fi
-from memoire_master_rl_logistique.experiments.policies import HEURISTICS
-from memoire_master_rl_logistique.seeds import EXTENSION_EVAL_SEEDS, TUNING_SEEDS
-from memoire_master_rl_logistique.simulation.variants import SimulationVariant
+from rl_truck_dispatching.experiments import forecast_info as fi
+from rl_truck_dispatching.experiments.policies import HEURISTICS
+from rl_truck_dispatching.seeds import EXTENSION_EVAL_SEEDS, TUNING_SEEDS
+from rl_truck_dispatching.simulation.variants import SimulationVariant
 
 
 def test_scenarios():

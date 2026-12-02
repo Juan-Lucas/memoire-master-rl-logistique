@@ -15,11 +15,11 @@ import pytest
 from stable_baselines3.common.buffers import RolloutBuffer
 import torch as th
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.policies import heuristic_policies, make_env
-from memoire_master_rl_logistique.experiments.run_benchmark import run_single_episode
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.time_discount import (
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.policies import heuristic_policies, make_env
+from rl_truck_dispatching.experiments.run_benchmark import run_single_episode
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.time_discount import (
     REFERENCE_DECISION_INTERVAL_MIN,
     TimeDiscountReplayBuffer,
     TimeDiscountRolloutBuffer,
@@ -27,10 +27,10 @@ from memoire_master_rl_logistique.rl.time_discount import (
     step_discount,
     transition_discount,
 )
-from memoire_master_rl_logistique.rl.train_dqn import train_dqn
-from memoire_master_rl_logistique.rl.train_ppo import train_ppo
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
-from memoire_master_rl_logistique.rl.train_sarsa import train_sarsa
+from rl_truck_dispatching.rl.train_dqn import train_dqn
+from rl_truck_dispatching.rl.train_ppo import train_ppo
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_sarsa import train_sarsa
 
 REF = REFERENCE_DECISION_INTERVAL_MIN
 
@@ -248,7 +248,7 @@ def test_fin_du_poste_est_une_coupure():
     assert info["elapsed_min"] == pytest.approx(env.episode_minutes - before)
     assert info["elapsed_min"] >= 0
 
-    from memoire_master_rl_logistique.rl.time_discount import TimeDiscountCallback
+    from rl_truck_dispatching.rl.time_discount import TimeDiscountCallback
 
     class FakeModel:
         gamma = 0.995

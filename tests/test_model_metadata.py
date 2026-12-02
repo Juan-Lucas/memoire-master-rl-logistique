@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from memoire_master_rl_logistique.env.mine_env import MineEnv
-from memoire_master_rl_logistique.experiments.scenarios import SCENARIOS
-from memoire_master_rl_logistique.rl.model_metadata import (
+from rl_truck_dispatching.env.mine_env import MineEnv
+from rl_truck_dispatching.experiments.scenarios import SCENARIOS
+from rl_truck_dispatching.rl.model_metadata import (
     METADATA_FILENAME,
     EnvConfig,
     MissingMetadataError,
@@ -15,7 +15,7 @@ from memoire_master_rl_logistique.rl.model_metadata import (
     read_metadata,
     write_metadata,
 )
-from memoire_master_rl_logistique.rl.train_q_learning import train_q_learning
+from rl_truck_dispatching.rl.train_q_learning import train_q_learning
 
 NOMINAL = EnvConfig.from_scenario(SCENARIOS["nominal"])
 OBS_SIZE = 147
