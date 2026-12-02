@@ -285,6 +285,12 @@ class MineEnv(gym.Env):
         self.truck_shovels = [None] * self.truck_count
         self.truck_load_end_min = [0.0] * self.truck_count
         self._cycles = [None] * self.truck_count
+        # Instants observables d'un système de gestion de flotte (prévision estimée, B5).
+        self._est_shovel_arrival = [0.0] * self.truck_count
+        self._load_start = [0.0] * self.truck_count
+        self._unload_start = [0.0] * self.truck_count
+        self._unload_end = [0.0] * self.truck_count
+        self._last_dump: list[int | None] = [None] * self.truck_count
         self.cycle_log = []
         self.decision_count = 0
         self.wait_action_count = 0
@@ -386,6 +392,10 @@ class MineEnv(gym.Env):
         self.truck_load_end_min[idx] = float("inf")  # en route : pas encore chargé
         self.truck_statuses[idx] = STATUS_TO_SHOVEL
         truck.available_at_min = time_min + travel_min  # prochain événement : l'arrivée
+        if self.variant.estimated_forecast:  # arrivée estimée par le temps de trajet moyen (B5)
+            self._est_shovel_arrival[idx] = time_min + (
+                self.graph.mean_route_time_minutes(location, shovel.node_id, loaded=False)
+                if location != shovel.node_id else 0.0)
 
     def _next_event(self, include_decisions: bool = True) -> int | None:
         """Camion du prochain événement : le plus tôt ; à égalité, les arrivées passent
@@ -441,6 +451,7 @@ class MineEnv(gym.Env):
         start_min = self.variant.shovel_ready_at(cycle.shovel_idx,
                                                  max(time_min, shovel.available_at_min))
         cycle.shovel_wait_min = start_min - time_min
+        self._load_start[idx] = start_min
         if cycle.shovel_wait_min > 0:
             truck.queue_wait_min += self._in_shift(time_min, cycle.shovel_wait_min)
             truck.total_fuel_l += estimate_idle_fuel_l(cycle.shovel_wait_min, self.fuel)
@@ -488,8 +499,11 @@ class MineEnv(gym.Env):
         )
         truck.total_active_min += self._in_shift(time_min, unload_min)
         truck.total_fuel_l += estimate_idle_fuel_l(unload_min, self.fuel)
+        self._unload_start[idx] = time_min
         time_min += unload_min
         dump.available_at_min = time_min
+        self._unload_end[idx] = time_min
+        self._last_dump[idx] = cycle.dump_idx
         # Carburant du cycle, de la décision à la fin du déversement (réparation exclue).
         cycle_fuel_l = truck.total_fuel_l - cycle.fuel_start_l
         self.episode_cycle_fuel_l += cycle_fuel_l
@@ -630,7 +644,12 @@ class MineEnv(gym.Env):
 
         Sert à l'observation, à ``info`` (FIFO, MTWT) et au terme d'équilibre ; les
         files réelles, elles, sont simulées à l'arrivée.
+
+        Cette prévision utilise les heures d'arrivée et les fins de service déjà tirées ;
+        ``variant.estimated_forecast`` la remplace par ``_estimated_free_at`` (B5).
         """
+        if self.variant.estimated_forecast:
+            return self._estimated_free_at()
         shovels = [s.available_at_min for s in self.shovels]
         dumps = [d.available_at_min for d in self.dumps]
         for status, free, resources, attr, mean in (
@@ -657,6 +676,65 @@ class MineEnv(gym.Env):
             now = self.current_time_min
             dumps = [self.variant.dump_ready_at(k, max(t, now), now=now)
                      for k, t in enumerate(dumps)]
+        return shovels, dumps
+
+    def _estimated_free_at(self) -> tuple[list[float], list[float]]:
+        """Libération prévue des pelles et des verses avec la seule information d'un système
+        de gestion de flotte (B5) : événements passés (départs, arrivées, débuts de service)
+        et durées moyennes. Une opération en cours se termine au plus tôt maintenant, après
+        sa durée moyenne ; un camion en route arrive après son temps de trajet moyen ; un
+        camion en file est servi pendant la durée moyenne. Aucune durée tirée mais pas
+        encore écoulée n'est lue (``tests/test_estimated_forecast.py``)."""
+        now = self.current_time_min
+        n = self.truck_count
+        load_end: dict[int, float] = {}
+        shovels = []
+        for j, shovel in enumerate(self.shovels):
+            mean = shovel.load_time_mean_min
+            free = now
+            # Camions arrivés à la pelle et pas encore chargés, dans l'ordre de service.
+            present = sorted((self._load_start[i], i) for i in range(n)
+                             if self.truck_statuses[i] == STATUS_TO_DUMP
+                             and self.truck_shovels[i] == j and self.truck_load_end_min[i] > now)
+            for start, i in present:
+                begin = start if start <= now else free
+                free = max(now, begin + mean, free if start > now else now)
+                load_end[i] = free
+            heading = sorted((max(now, self._est_shovel_arrival[i]), i) for i in range(n)
+                             if self.truck_statuses[i] == STATUS_TO_SHOVEL
+                             and self._cycles[i].shovel_idx == j)
+            for arrival, _ in heading:
+                start = self.variant.shovel_ready_at(j, max(free, arrival), now=now)
+                free = start + mean
+            if self.variant.shovel_outages:
+                free = self.variant.shovel_ready_at(j, free, now=now)
+            shovels.append(free)
+        dumps = []
+        for k, dump in enumerate(self.dumps):
+            mean = dump.unload_time_mean_min
+            free = now
+            present = sorted((self._unload_start[i], i) for i in range(n)
+                             if self._last_dump[i] == k and self._unload_end[i] > now
+                             and self.truck_statuses[i] == STATUS_IDLE)
+            for start, _ in present:
+                begin = start if start <= now else free
+                free = max(now, begin + mean, free if start > now else now)
+            heading = []
+            for i in range(n):
+                if self.truck_statuses[i] != STATUS_TO_DUMP or self._cycles[i].dump_idx != k:
+                    continue
+                cycle = self._cycles[i]
+                departure = (self.truck_load_end_min[i] if self.truck_load_end_min[i] <= now
+                             else load_end[i])
+                travel = self.graph.mean_route_time_minutes(
+                    self.shovels[cycle.shovel_idx].node_id, dump.node_id, loaded=True)
+                heading.append((max(now, departure + travel), i))
+            for arrival, _ in sorted(heading):
+                start = self.variant.dump_ready_at(k, max(free, arrival), now=now)
+                free = start + mean
+            if self.variant.dump_outages:
+                free = self.variant.dump_ready_at(k, free, now=now)
+            dumps.append(free)
         return shovels, dumps
 
     def route_waits(

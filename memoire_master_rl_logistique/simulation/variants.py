@@ -39,6 +39,11 @@ class SimulationVariant:
       chargement, déversement, sans les files) ; un cycle de durée active ``a`` tombe en panne
       avec la probabilité 1 − (1 − p)^(a / référence), soit un taux par minute de
       fonctionnement constant. ``None`` : probabilité par cycle, comme dans la campagne.
+    - ``estimated_forecast`` : attentes prévues calculées comme par un système de gestion
+      de flotte (B5 du rapport complémentaire) : seuls les événements déjà survenus
+      (départs, arrivées, débuts de service) et les durées moyennes sont utilisés, jamais une
+      durée tirée mais pas encore écoulée. ``False`` : prévision de la campagne, qui utilise
+      les heures d'arrivée et les fins de service déjà tirées.
     """
 
     load_time_scale: float = 1.0
@@ -50,6 +55,7 @@ class SimulationVariant:
     dump_outages: tuple[tuple[int, float, float], ...] = ()
     road_closures: tuple[tuple[str, str, float, float], ...] = ()
     breakdown_reference_min: float | None = None
+    estimated_forecast: bool = False
 
     def __post_init__(self) -> None:
         for name in ("load_time_scale", "unload_time_scale", "speed_scale"):
