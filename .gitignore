@@ -240,3 +240,6 @@ cython_debug/
 *.vrb
 # Rapports et documents privés de la directrice (hors du dépôt public, T15)
 reports/directrice/
+# Notes de relecture et de réunions (privées, hors du dépôt public)
+reports/relecture_audit/
+reports/reunions/
